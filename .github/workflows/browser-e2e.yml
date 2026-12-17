@@ -15,7 +15,7 @@ jobs:
     steps:
       - uses: actions/checkout@v6
       - name: Install Playwright
-        run: python3 -m pip install --disable-pip-version-check playwright==1.56.1
+        run: python3 -m pip install --disable-pip-version-check playwright==1.56.0
       - name: Install Chromium
         run: python3 -m playwright install --with-deps chromium
       - name: Run DOM adapter scenarios
