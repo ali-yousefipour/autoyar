@@ -15,12 +15,12 @@
 | سناریوی خطیار | BLOCKED | مجوز و محیط test واقعی، selectorهای تأییدشده و کنترل هویت لازم است. |
 | نصب و upgrade | PARTIAL | Load unpacked دستی و ثبت/لغو ثبت opt-in میزبان در HKCU اضافه شده؛ installer بومی، ارتقای خودکار و حذف فایل‌های نصب هنوز وجود ندارند. |
 | زمان‌بندی | NOT_IMPLEMENTED | برنامه‌ریز محلی و جلوگیری از هم‌پوشانی Job لازم است. |
-| QA | PARTIAL | ۳۶ آزمون Node، ۳ سناریوی DOM، E2E محلی Chromium، بررسی syntax/manifest، hash همسان و secret scan موفق‌اند. چهار workflow PR #9 و push main نیز سبزند؛ Chrome/Registry واقعی و recovery پس از restart باقی است. |
-| ساخت Windows | VERIFIED (CI) | Windows Build PR #6 ساخت Setup/Portable x64، استخراج smoke و تطبیق هش ۱۶ فایل embedded را گذراند؛ EXE unsigned است و Go محلی نصب نیست. |
+| QA | PARTIAL | ۳۶ آزمون Node، سناریوهای DOM، E2E محلی Chromium، syntax/manifest، mirror hash و secret scan موفق‌اند. چهار workflow PR #11، push main و release سبزند؛ Chrome/Registry واقعی و recovery پس از restart باقی است. |
+| ساخت Windows | VERIFIED (CI) | Release run `50185990364` ساخت x64، Go tests/vet، extraction smoke و تطبیق هش ۱۶ فایل embedded را گذراند؛ EXE unsigned است و Go محلی نصب نیست. |
 | امنیت و امضا | PARTIAL | محدودسازی origin و توقف در ابهام؛ ممیزی کامل و Authenticode certificate موجود نیست. |
-| CI/CD | VERIFIED (CI) | چهار workflow PR #9، PR #10 و push main روی `669ebf6f96f0f57a876df05b7fedd0a296eb81ed` موفق‌اند؛ artifactهای Windows و Chrome برای ۱۴ روز در Actions ذخیره شده‌اند. Release جدید `v0.5.0` در حال آماده‌سازی است؛ `v0.4.0` قدیمی باقی می‌ماند. |
-| مستندات | PARTIAL | مستندات current و status ایجاد شدند؛ باید با نتایج CI/release همگام شوند. |
-| انتشار | PARTIAL | tag و Release `v0.4.0` prerelease قدیمی‌اند؛ بستهٔ `v0.5.0` و workflow tag آن در شاخهٔ جاری آماده می‌شوند و تا اجرای Release workflow منتشرشده محسوب نمی‌شوند. |
-| sync نهایی | VERIFIED | PR #10 با commit `669ebf6f96f0f57a876df05b7fedd0a296eb81ed` ادغام شد؛ main محلی و origin/main روی همین SHA همسان‌اند و چهار workflow push موفق شدند؛ شاخه‌های کاری حفظ شده‌اند. |
+| CI/CD | VERIFIED (CI) | چهار workflow PR #11 و push main روی `7cc4fe8b6b564af1cbb9e4c1f0f22a958902956c` موفق‌اند. Workflow انتشار `50185990364` نیز موفق شد؛ `v0.4.0` تغییر نکرد. |
+| مستندات | VERIFIED / PARTIAL | نتایج CI، Release و checksumها در `TEST_REPORT.md` و `REPOSITORY_SYNC.md` ثبت شدند؛ مستندات محدودیت‌های قابلیت‌های ناقص را حفظ می‌کنند. |
+| انتشار | VERIFIED / PARTIAL | Release [`v0.5.0`](https://github.com/ali-yousefipour/autoyar/releases/tag/v0.5.0) به‌صورت prerelease منتشر و ۹ asset آن checksum-سنجی شد؛ محصول عملیاتی نیست. |
+| sync نهایی | VERIFIED | پس از ادغام PR #11 و tag انتشار، main محلی و origin/main روی commit `7cc4fe8b6b564af1cbb9e4c1f0f22a958902956c` همسان و clean بودند؛ وضعیت sync مستندات در `REPOSITORY_SYNC.md` ثبت شده است. |
 
 جزئیات قابل حسابرسی در [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md) و [TEST_REPORT.md](TEST_REPORT.md) است.

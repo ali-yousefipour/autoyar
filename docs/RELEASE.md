@@ -14,4 +14,11 @@ Workflow انتشار باید setup launcher کنسولی، افزونهٔ Chro
 
 نسخهٔ ۰٫۵٫۰ آزمایشی است و GitHub Release باید با وضعیت Pre-release منتشر شود. tag `v0.5.0` فقط پس از ادغام commit تأییدشده ساخته می‌شود؛ `v0.4.0` منتشرشده بازنویسی نمی‌شود. Release باید از workflow tag ایجاد شود و checksumها و unsigned بودن فایل‌های Windows را توضیح دهد. پس از انتشار، تمام assetها دانلود و هش آن‌ها با `SHA256SUMS.txt` تطبیق داده شوند.
 
+## انتشار ۰٫۵٫۰
+
+- Release: [AutoYar v0.5.0](https://github.com/ali-yousefipour/autoyar/releases/tag/v0.5.0)، پیش‌انتشار آزمایشی.
+- Tag روی commit `7cc4fe8b6b564af1cbb9e4c1f0f22a958902956c` است؛ Release workflow run `50185990364` با موفقیت تمام شد.
+- ۹ asset دریافت شدند و هر ۸ ورودی `SHA256SUMS.txt` به‌علاوهٔ digest خود فایل checksum با metadata رسمی GitHub تطبیق داده شد. نسخهٔ محلی در `dist/v0.5.0/` نگهداری می‌شود.
+- Setup و Portable نام‌گذاری شده‌اند ولی launcher کنسولی‌اند، نه installer گرافیکی؛ هر دو unsigned هستند.
+
 تا پیش از اجرا و بررسی workflow، لینک Release یا دانلودی را اعلام نکنید.

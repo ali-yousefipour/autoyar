@@ -1,5 +1,22 @@
 # گزارش آزمون AutoYar
 
+## انتشار آزمایشی v0.5.0 — ۲۰۲۶-۱۲-۱۸
+
+- PR #11 با commit `bb06b5d56b35ff7a40543a05660fd90ee7f8bea7` ادغام شد؛ merge/tag commit برابر `7cc4fe8b6b564af1cbb9e4c1f0f22a958902956c` است. tag `v0.5.0` و Release prerelease به همین commit اشاره می‌کنند؛ tag قدیمی `v0.4.0` تغییر نکرد.
+- CI PR `50185264136`، Browser E2E `50185264164`، Windows Build `50185264126` و Security `50185264006` موفق شدند. چهار workflow روی main نیز موفق شدند: `50185608121`, `50185608281`, `50185608055`, `50185608111`.
+- Release workflow run `50185990364` موفق شد؛ verify شامل Node، secret scan، DOM و E2E Chromium بود. Windows job، Go tests/vet، ساخت x64، smoke استخراج Setup/Portable و تطبیق hash فایل‌های embedded را اجرا کرد. Go محلی نصب نیست؛ Chrome نصب‌شده و اجرای تعاملی EXE آزمایش نشدند.
+- Artifact موقت Windows در PR: ۵٬۱۲۶٬۸۶۱ بایت، digest `sha256:93c4a55d8e5bc86a414be368ce919a833cb10b343a2a296582c75ea7b48cfe65`. Artifact main: ۵٬۱۲۶٬۹۲۷ بایت، digest `sha256:3f5c88c54b24f9ec1d9597177ce429c37093ccd55686b5469a92187ef7a22692`؛ هر دو artifactهای Actions هستند، نه assetهای Release.
+- [Release v0.5.0](https://github.com/ali-yousefipour/autoyar/releases/tag/v0.5.0) دارای ۹ asset است؛ همه در `dist/v0.5.0/` دریافت و checksumشان بررسی شد:
+  - `AutoYar-0.5.0-Chrome.zip` — `9413ec76b4eedb04f9955059c7b9bbd250c384632a5bba762f6c612cb80f3d61`
+  - `AutoYar-0.5.0-Enterprise.zip` — `76a0d20421a4f192af288c07e8a1693c7e19907d1df10978d0bf91b513f2794b`
+  - `AutoYar-0.5.0-Source.zip` — `1c77562563064a1ecbaddcabba8ad0893a9df4cfa46b54b4bac2738dad0693a2`
+  - `AutoYar-0.5.0-TestReport.md` — `00eeb62e41d96d4266bcd68afed9ceaf0ecd8a8bc25e3da41c154068737cab30`
+  - `AutoYar-Setup-0.5.0-x64.exe` و `AutoYar-Portable-0.5.0-x64.exe` — هرکدام `417fb412d4305dd8addbdaa0f0cd9a85a10e651aab076a679ae35739146b52cf`
+  - `AutoYar-Portable-0.5.0-x64.zip` — `a35946f066a2dd34969b62d2e982273922ba5c2c219779db1719d0e96ba0ad63`
+  - `SBOM.json` — `9eb5fb1c05bf1f2815d3449227094e87ed074f7d0d486c8e44b4f6aa621fe9f6`
+  - `SHA256SUMS.txt` — `4016191f601e716abf7362ef78821702f336af18e09a4a6b97ba122eed8af8f3`
+- فایل‌های EXE unsigned هستند و Setup یک launcher کنسولی است؛ انتشار به‌معنی تکمیل GUI بومی، صف پایدار، scheduler، اتصال Chrome واقعی یا آزمون خطیار نیست.
+
 ## ضبط و بازپخش select و checkbox — شاخهٔ در حال بررسی
 
 آزمون محلی Windows در ۲۰۲۶-۱۲-۱۸ با داده و صفحه‌های fixture ساختگی:

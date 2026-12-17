@@ -21,9 +21,9 @@
 | نصب Chrome | PARTIAL | Load unpacked دستی؛ Chrome Web Store، CRX و سیاست سازمانی آماده نیستند. |
 | بستهٔ سازمانی | PARTIAL | Windows workflow آرشیو ارزیابی شامل extension و راهنما می‌سازد؛ CRX امضاشده، ID ثابت و نصب اجباری ارائه نمی‌شود. |
 | آزمون مرورگر | VERIFIED / BLOCKED | E2E افزونه روی Chromium همراه Playwright موفق؛ اجرای Service Worker در Chrome نصب‌شده در این محیط شروع نشد. |
-| کامپایل Windows x64 | VERIFIED (CI) | Windows Build PR #9 و main: Go tests/vet، ساخت x64، استخراج و hash smoke برای Setup/Portable و کنترل SHA256 شانزده فایل extension موفق شد. Artifact main run `50182863396` برابر ۵٬۱۲۴٬۹۹۳ بایت و digest آن `85754e1d2455e580735d5bf36f87a1bb83216cac4f8e9e3b1430081ec6dff1c2` است و ۱۴ روز در Actions می‌ماند. خروجی unsigned است؛ Go روی این ماشین نصب نیست. |
-| امضای دیجیتال | BLOCKED | EXEهای ۰٫۴٫۰ در CI unsigned ساخته شدند؛ گواهی و کلید معتبر Authenticode ارائه نشده است. |
-| CI و Release | VERIFIED / PARTIAL | چهار workflow PR #6 تا #10 موفق‌اند. PR #10 با commit `669ebf6f96f0f57a876df05b7fedd0a296eb81ed` ادغام شد و چهار workflow روی main نیز موفق‌اند. بستهٔ `v0.5.0` در این شاخه آماده می‌شود؛ tag/release `v0.4.0` دست‌نخورده می‌ماند. |
+| کامپایل Windows x64 | VERIFIED (CI) | Release run `50185990364` روی tag `v0.5.0`: Go tests/vet، ساخت x64، smoke استخراج Setup/Portable و hash شانزده فایل extension موفق شد. خروجی unsigned است و Go روی این ماشین نصب نیست. |
+| امضای دیجیتال | BLOCKED | فایل‌های EXE نسخهٔ `0.5.0` unsigned منتشر شدند؛ گواهی و کلید معتبر Authenticode ارائه نشده است. |
+| CI و Release | VERIFIED / PARTIAL | چهار workflow روی PR #11 و commit ادغام `7cc4fe8b6b564af1cbb9e4c1f0f22a958902956c` موفق‌اند. Release آزمایشی `v0.5.0` در run `50185990364` منتشر شد؛ `v0.4.0` دست‌نخورده ماند. قابلیت‌های عملیاتی ثبت‌شده در این جدول همچنان ناقص‌اند. |
 | مستندات و ممیزی secret | VERIFIED | وضعیت مستند و الگوهای کلید/token/کد ملی روی checkout بررسی شدند؛ matchی پیدا نشد. |
 
 ## مواردی که نباید عملیاتی معرفی شوند
@@ -32,4 +32,4 @@
 - یک آزمون ۱۰۰۰ ردیفی شبیه‌سازی‌شده، آزمون بار در سامانه یا ۱۰۰۰ عملیات واقعی نیست.
 - موفقیت در Chromium Playwright معادل Chrome نصب‌شده یا خطیار production نیست.
 - راه‌انداز Go کنسولی است؛ Native Host و مسیر ارتباط افزونه پیاده شده‌اند اما اتصال Chrome نصب‌شده/Registry عملی تأیید نشده است. GUI بومی وجود ندارد.
-- Tag و Release v0.4.0 پیش از ادغام Native Host ساخته شده‌اند و این تغییر و Canvas را شامل نمی‌شوند. پذیرش محصول به‌علت قابلیت‌های ناقص بالا کامل نیست.
+- Release `v0.5.0` شامل Native Host، Canvas و recorder select/check است اما فقط پیش‌انتشار آزمایشی است؛ GUI بومی، صف پایدار، زمان‌بندی و اتصال مقصد واقعی نداریم و پذیرش محصول کامل نیست.
