@@ -12,8 +12,8 @@
 | انتقال PNG/JPEG در صفحات ساختگی | VERIFIED | آزمون DOM و E2E در Chromium Playwright؛ سرور مقصد واقعی آزمایش نشده است. |
 | ورود CSV | PARTIAL | CSV تک‌ستونهٔ ساده؛ Excel/XLSX، تطبیق ستون و اعتبارسنجی دسته‌ای وجود ندارد. |
 | Studio بصری | PARTIAL | نمایش مراحل و ویرایش JSON؛ Drag & Drop، undo/redo و canvas واقعی وجود ندارد. |
-| Windows application | PARTIAL | سورس راه‌انداز Go کنسولی موجود است؛ رابط GUI، DPI، آیکون و workflow designer بومی وجود ندارد. |
-| Native Messaging دوطرفه | NOT_IMPLEMENTED | Host، manifest رجیستری و handshake پیاده نشده‌اند. برای بستهٔ سازمانی، ID و کلید پایدار افزونه نیز وجود ندارد. |
+| Windows application | PARTIAL | راه‌انداز Go کنسولی اکنون ثبت اختیاری Native Host برای کاربر جاری و کپی executable نسخه‌دار را دارد؛ رابط GUI، DPI، آیکون و workflow designer بومی وجود ندارد. |
+| Native Messaging دوطرفه | PARTIAL | Go host با framing نسخهٔ ۱، request ID، handshake، timeout/reconnect، allowlist و کتابخانهٔ workflow v2 پیاده شده است. Go test/vet روی Linux و Windows و Windows x64 build روی PR #6 گذشتند. ثبت Registry و اتصال Chrome نصب‌شده هنوز آزمون عملی نشده‌اند؛ کلید عمومی ثابت extension عرضه نشده است. |
 | صف durable و resume | PARTIAL | یک journal محلی و وضعیت intent/confirmed/uncertain؛ صف SQLite، checkpoint بازیابی‌پذیر و resume خودکار وجود ندارد. |
 | scheduler | NOT_IMPLEMENTED | زمان‌بندی خودکار یا Windows Task Scheduler تنظیم نشده است. |
 | فایل‌ها | PARTIAL | تصویر same-origin با MIME/امضای فایل و سقف حجم؛ مسیر مجاز عمومی، SHA-256 فایل ورودی، cleanup خودکار و Excel وجود ندارد. |
@@ -21,9 +21,9 @@
 | نصب Chrome | PARTIAL | Load unpacked دستی؛ Chrome Web Store، CRX و سیاست سازمانی آماده نیستند. |
 | بستهٔ سازمانی | PARTIAL | Windows workflow آرشیو ارزیابی شامل extension و راهنما می‌سازد؛ CRX امضاشده، ID ثابت و نصب اجباری ارائه نمی‌شود. |
 | آزمون مرورگر | VERIFIED / BLOCKED | E2E افزونه روی Chromium همراه Playwright موفق؛ اجرای Service Worker در Chrome نصب‌شده در این محیط شروع نشد. |
-| کامپایل Windows x64 | VERIFIED (CI) | Windows Build run #7 موفق: Go 1.27.5، `go vet`، ساخت x64، استخراج Setup و Portable و تطبیق SHA256 پانزده فایل extension. خروجی unsigned است. Go روی این ماشین نصب نیست. |
+| کامپایل Windows x64 | VERIFIED (CI) | Windows Build PR #6 موفق: Go 1.27.5، Go tests/vet، ساخت x64، استخراج Setup و Portable و تطبیق SHA256 شانزده فایل extension. خروجی unsigned است؛ Go روی این ماشین نصب نیست. |
 | امضای دیجیتال | BLOCKED | EXEهای ۰٫۴٫۰ در CI unsigned ساخته شدند؛ گواهی و کلید معتبر Authenticode ارائه نشده است. |
-| CI و Release | VERIFIED | چهار workflow و Release workflow موفق‌اند؛ `v0.4.0` به‌صورت prerelease با ۹ asset منتشر و هر ۸ checksum تأیید شد. جزئیات در گزارش آزمون است. |
+| CI و Release | VERIFIED | چهار workflow PR #6 و Release workflow v0.4.0 موفق‌اند؛ `v0.4.0` با ۹ asset منتشر و هر ۸ checksum تأیید شد. PR #6 هنوز ادغام نشده است. |
 | مستندات و ممیزی secret | VERIFIED | وضعیت مستند و الگوهای کلید/token/کد ملی روی checkout بررسی شدند؛ matchی پیدا نشد. |
 
 ## مواردی که نباید عملیاتی معرفی شوند

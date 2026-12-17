@@ -10,9 +10,11 @@
 
 این روش نیازمند Developer mode و اقدام دستی است. نصب از Web Store یا سیاست سازمانی در این نسخه فراهم نشده است. شناسهٔ پایدار extension و update URL نداریم.
 
-## راه‌انداز Windows قدیمی
+## راه‌انداز Windows و میزبان Native Messaging
 
-سورس `desktop/main.go` فقط یک راه‌انداز کنسولی است که extension را در تنظیمات کاربر کپی می‌کند، صفحهٔ extensions را باز می‌کند و کاربر باید خودش Load unpacked را تأیید کند. Repair، Uninstall، registry host و حفظ/مهاجرت خودکار پروفایل Chrome ندارد. آن را نصب‌کنندهٔ GUI یا Native Host معرفی نکنید.
+`desktop/main.go` یک راه‌انداز کنسولی است که extension را در تنظیمات کاربر کپی می‌کند و صفحهٔ extensions را باز می‌کند. Load unpacked را خود کاربر تأیید می‌کند. پس از بارگیری extension، شناسهٔ آن را بردارید و از گزینهٔ ۵ منوی برنامه برای ثبت اختیاری Native Host در HKCU استفاده کنید. Studio می‌تواند وضعیت و کتابخانهٔ workflow را با برنامه همگام کند. گزینهٔ ۶ ثبت را حذف می‌کند. راهنمای مرحله‌به‌مرحله در [Native Messaging](NATIVE_MESSAGING.md) است.
+
+این راه‌انداز GUI، installer استاندارد، Repair، مهاجرت خودکار پروفایل Chrome یا اجرای workflow از Desktop نیست. کلید عمومی ثابت extension نیز هنوز ارائه نشده است؛ جابه‌جایی مسیر unpacked ممکن است ID را تغییر دهد.
 
 ## داده و upgrade
 

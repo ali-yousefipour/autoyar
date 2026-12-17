@@ -33,3 +33,9 @@
 - tag آزمایشی `v0.4.0` به commit `7eb5148a8812810db6573a79f6f1b484e35e30b2` اشاره دارد. [Release](https://github.com/ali-yousefipour/autoyar/releases/tag/v0.4.0) با وضعیت prerelease و workflow [run #1](https://github.com/ali-yousefipour/autoyar/actions/runs/50158881649) موفق است.
 - تمام ۹ asset در `F:\autoyar\dist` دریافت شدند. اندازه و digest هر فایل با GitHub برابر بود؛ هشت checksum داخل `SHA256SUMS.txt` نیز محلی تأیید شدند.
 - Release عمداً unsigned و آزمایشی است. Native Messaging، GUI بومی، durable queue، scheduler و سناریوی خطیار production پیاده یا تأیید نشده‌اند.
+
+## ادامهٔ توسعه — ۲۰۲۶-۱۲-۱۸
+
+- شاخهٔ `feature/native-messaging-bridge` با commit `f6da8ac590ef9cd8d15e0c3b89f605f196d1d286` از `main` روی `c585b1d3b53b657315835c23b7c871a09f494e40` ساخته شد و به origin push شد.
+- [PR #6](https://github.com/ali-yousefipour/autoyar/pull/6) برای Native Messaging نسخه‌دار و همگام‌سازی workflow کتابخانه باز است. چهار workflow CI، Windows Build، Browser E2E و Security سبز شدند.
+- PR #6 آزمایشی/ناقص است: Windows/Chrome نصب‌شده، Registry واقعی، GUI، اجرای workflow از Desktop، صف پایدار و scheduler هنوز تأیید یا پیاده نشده‌اند. release `v0.4.0` تغییر نکرده است.

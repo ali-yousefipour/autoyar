@@ -1,5 +1,12 @@
-# راه‌انداز Desktop — نسخهٔ تاریخی 0.3.0
+# راه‌انداز Desktop
 
-این فایل، راه‌انداز کنسولی بستهٔ محلی ۰٫۳٫۰ را شرح می‌دهد. نام «Desktop» به معنی UI بومی یا Native Messaging نیست؛ وضعیت فعلی در [معماری](ARCHITECTURE.md) آمده است.
-نصب‌کننده کنسولی Windows x64 با Go و فایل‌های تعبیه‌شده. فایل‌ها در AppData کاربر مستقر می‌شوند. گزینه 1 صفحه chrome://extensions را باز می‌کند؛ Developer mode و Load unpacked باید توسط کاربر تأیید شوند. گزینه 2 ویرایشگر آفلاین JSON را در Chrome باز می‌کند؛ خروجی باید در پنل افزونه وارد و اعتبارسنجی شود. زمان‌بندی خودکار، ارتباط زنده Native Messaging و نصب بی‌صدا پیاده نشده‌اند. اجرای Windows و نصب واقعی Chrome آزمون نشده است. نسخه بدون امضای دیجیتال است.
-ساخت: از desktop دستور GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -o AutoYar-Setup.exe main.go را اجرا کنید. قبل از ساخت، پوشه extension را با desktop/extension همگام کنید.
+`desktop/main.go` یک راه‌انداز کنسولی Go است؛ UI بومی، DPI، theme یا scheduler ندارد. فایل‌های افزونه را در AppData کاربر می‌گذارد و به کاربر راهنمای Load unpacked می‌دهد.
+
+- گزینهٔ ۱ صفحهٔ `chrome://extensions` را باز می‌کند.
+- گزینهٔ ۲ پس از ثبت Native Host، Studio افزونه را باز می‌کند؛ بدون ثبت، ویرایشگر JSON آفلاین را باز می‌کند.
+- گزینهٔ ۵ host را برای extension ID واردشده در Registry کاربر جاری ثبت می‌کند.
+- گزینهٔ ۶ ثبت Registry را حذف می‌کند.
+
+Native Host فقط handshake/status و انتقال workflow v2 را فراهم می‌کند؛ صف و اجرای workflow از Desktop، GUI، scheduler، installer بومی و نصب خودکار افزونه ارائه نشده‌اند. آزمون ثبت Registry/Chrome نصب‌شده برای شاخهٔ توسعه هنوز لازم است. جزئیات در [Native Messaging](NATIVE_MESSAGING.md) است.
+
+برای ساخت و آزمون از [راهنمای Build](BUILD.md) استفاده کنید؛ پیش از ساخت، `desktop/extension/` باید byte-for-byte با `extension/` برابر باشد.

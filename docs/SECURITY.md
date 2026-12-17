@@ -11,6 +11,7 @@ AutoYar یک نمونهٔ محلی آزمایشی است. مجازبودن کا�
 - v2 selector چندگانه را رد می‌کند؛ شرط post برای click و upload الزامی است؛ نتیجهٔ مبهم به `uncertain` می‌رود و اجرای خودکار دوباره نمی‌شود.
 - دریافت تصویر به همان origin، PNG/JPEG و سقف ۵ MiB محدود است و امضای باینری بررسی می‌شود.
 - آزمون‌ها از fixtureهای ساختگی استفاده می‌کنند و به `localhost` محدودند.
+- Native Host فقط origin دقیق ثبت‌شده، framing حداکثر ۱ MiB و فرمان‌های allowlist را می‌پذیرد. Host به execution/commands دلخواه سیستم دسترسی نمی‌دهد و ID workflow مسیر فایل نیست.
 
 ## محدودیت‌ها و ملاحظات
 
@@ -18,7 +19,7 @@ AutoYar یک نمونهٔ محلی آزمایشی است. مجازبودن کا�
 - `chrome.storage.local` و `chrome.storage.session` این نسخه رمزگذاری application-level ندارند. دادهٔ حساس در variable، workflow یا گزارش وارد نکنید.
 - تصویر ذخیره‌شده با `saveImage` در Downloads باقی می‌ماند؛ حذف خودکار یا retention policy موجود نیست.
 - شرط postcondition فقط مشاهدهٔ DOM را تأیید می‌کند، نه commit قطعی دیتابیس مقصد.
-- هیچ API رسمی، Native Messaging، امضای Authenticode، code signing certificate یا stable Chrome key عرضه نشده است.
+- کلید عمومی ثابت Chrome extension و گواهی Authenticode عرضه نشده‌اند. Registry integration به‌صورت opt-in و در HKCU انجام می‌شود؛ داده‌های host در پوشهٔ کاربر رمزنگاری application-level ندارند.
 - CAPTCHA، MFA، نقش کاربری، محدودیت نرخ و سیاست مقصد باید رعایت شوند؛ هیچ bypass ایجاد نکنید.
 - برای خطیار/سامانهٔ جامع از داده و صفحهٔ واقعی استفاده نکنید تا مجوز رسمی، محیط test و selectorهای تأییدشده فراهم شود.
 

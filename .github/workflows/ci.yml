@@ -17,6 +17,15 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: '22'
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: desktop/go.mod
+      - name: Run Native Messaging host tests
+        working-directory: desktop
+        run: go test ./...
+      - name: Run Go static analysis
+        working-directory: desktop
+        run: go vet ./...
       - name: Run unit tests
         run: node --test tests/*.test.mjs
       - name: Check JavaScript and JSON
