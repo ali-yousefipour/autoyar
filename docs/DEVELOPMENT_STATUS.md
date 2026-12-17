@@ -23,7 +23,7 @@
 | آزمون مرورگر | VERIFIED / BLOCKED | E2E افزونه روی Chromium همراه Playwright موفق؛ اجرای Service Worker در Chrome نصب‌شده در این محیط شروع نشد. |
 | کامپایل Windows x64 | VERIFIED (CI) | Windows Build PR #6 موفق: Go 1.27.5، Go tests/vet، ساخت x64، استخراج Setup و Portable و تطبیق SHA256 شانزده فایل extension. خروجی unsigned است؛ Go روی این ماشین نصب نیست. این خروجی پیش از Canvas است. |
 | امضای دیجیتال | BLOCKED | EXEهای ۰٫۴٫۰ در CI unsigned ساخته شدند؛ گواهی و کلید معتبر Authenticode ارائه نشده است. |
-| CI و Release | VERIFIED | چهار workflow روی PR #6 و Release workflow v0.4.0 موفق‌اند؛ PR #6 به main ادغام شد و v0.4.0 با ۹ asset و ۸ checksum تأیید شده است. Tag/Release موجود بازنویسی نشده‌اند و Canvas در آن‌ها نیست. آزمون CI شاخهٔ Canvas هنوز اجرا نشده است. |
+| CI و Release | VERIFIED | چهار workflow PR #6 و prerelease v0.4.0 موفق‌اند. Canvas در PR #7 با commit 5fbdf562cea981021daf7b5818b0149f2e04e9c0 به main ادغام شد؛ هر چهار workflow روی PR و push main سبز شدند. tag/release v0.4.0 بازنویسی نشده و Canvas را ندارد. |
 | مستندات و ممیزی secret | VERIFIED | وضعیت مستند و الگوهای کلید/token/کد ملی روی checkout بررسی شدند؛ matchی پیدا نشد. |
 
 ## مواردی که نباید عملیاتی معرفی شوند

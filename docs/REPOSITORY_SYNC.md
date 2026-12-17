@@ -37,5 +37,14 @@
 ## ادامهٔ توسعه — ۲۰۲۶-۱۲-۱۸
 
 - شاخهٔ `feature/native-messaging-bridge` با commit `f6da8ac590ef9cd8d15e0c3b89f605f196d1d286` از `main` روی `c585b1d3b53b657315835c23b7c871a09f494e40` ساخته شد و به origin push شد.
-- [PR #6](https://github.com/ali-yousefipour/autoyar/pull/6) برای Native Messaging نسخه‌دار و همگام‌سازی workflow کتابخانه باز است. چهار workflow CI، Windows Build، Browser E2E و Security سبز شدند.
-- PR #6 آزمایشی/ناقص است: Windows/Chrome نصب‌شده، Registry واقعی، GUI، اجرای workflow از Desktop، صف پایدار و scheduler هنوز تأیید یا پیاده نشده‌اند. release `v0.4.0` تغییر نکرده است.
+- [PR #6](https://github.com/ali-yousefipour/autoyar/pull/6) برای Native Messaging نسخه‌دار و همگام‌سازی workflow کتابخانه با squash در c1e566335791b4ea6864c6ee359b304283313b53 ادغام شد؛ چهار workflow سبز بودند.
+- Native Host همچنان به آزمون Chrome/Registry واقعی نیاز دارد؛ GUI، اجرای workflow از Desktop، صف پایدار و scheduler پیاده نشده‌اند. Release v0.4.0 تغییر نکرد.
+
+## ادغام Canvas — ۲۰۲۶-۱۲-۱۸
+
+- شاخهٔ feature/workflow-canvas با commit 3bd97cc065ea73089dfc5a2156e787696f063c9d و PR #7 ساخته شد.
+- PR #7 پس از سبزشدن CI، Windows Build، Browser E2E و Security با squash ادغام شد؛ merge commit برابر 5fbdf562cea981021daf7b5818b0149f2e04e9c0 است.
+- پس از fetch، main محلی و origin/main هر دو روی همین SHA بودند؛ اختلاف جلو/عقب صفر و working tree پاک بود.
+- شانزده فایل extension و desktop/extension پس از تغییرات Canvas با SHA-256 برابر بررسی شدند.
+- tag/release v0.4.0 عمداً دست‌نخورده ماند و Canvas را شامل نمی‌شود.
+- چهار workflow push روی commit ادغام main موفق شدند؛ شناسهٔ runها در TEST_REPORT.md ثبت است.

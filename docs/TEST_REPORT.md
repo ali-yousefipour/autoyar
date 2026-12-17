@@ -1,6 +1,6 @@
 # گزارش آزمون AutoYar
 
-آخرین آزمون محلی شاخهٔ feature/workflow-canvas: ۲۰۲۶-۱۲-۱۸ روی Windows، Node.js 22.23.1، Python 3.14.6 و Chromium همراه Playwright 1.56.1.
+آخرین آزمون محلی تغییرهای Canvas: ۲۰۲۶-۱۲-۱۸ روی Windows، Node.js 22.23.1، Python 3.14.6 و Chromium همراه Playwright 1.56.1.
 
 ## نتیجهٔ محلی
 
@@ -12,7 +12,16 @@
 - بررسی SHA-256 شانزده فایل extension در برابر desktop/extension: همه برابر.
 - node scripts/secret-scan.mjs: ۸۷ فایل بررسی‌شده، بدون match.
 - git diff --check: موفق.
-- این شاخه هنوز در GitHub Actions اجرا نشده است؛ نتیجهٔ CI شاخهٔ قبلی به Canvas تعمیم داده نمی‌شود.
+- PR #7 ادغام شد در 5fbdf562cea981021daf7b5818b0149f2e04e9c0؛ چهار workflow روی head PR سبز شدند.
+- CI run 22: https://github.com/ali-yousefipour/autoyar/actions/runs/50176120181
+- Windows Build run 21: https://github.com/ali-yousefipour/autoyar/actions/runs/50176120308
+- Browser E2E run 21: https://github.com/ali-yousefipour/autoyar/actions/runs/50176120343
+- Security run 21: https://github.com/ali-yousefipour/autoyar/actions/runs/50176120243
+- هر چهار workflow پس از merge روی main و SHA ادغام نیز موفق شدند.
+- main CI run 23: https://github.com/ali-yousefipour/autoyar/actions/runs/50176489424
+- main Windows Build run 22: https://github.com/ali-yousefipour/autoyar/actions/runs/50176489376
+- main Browser E2E run 22: https://github.com/ali-yousefipour/autoyar/actions/runs/50176489357
+- main Security run 22: https://github.com/ali-yousefipour/autoyar/actions/runs/50176489295
 - Chromium همراه Playwright معادل Chrome نصب‌شده یا آزمون تعامل ماوس کاربر نیست.
 
 در توسعه، اعتبارسنجی مجدد workflowهای دارای literal و پیش‌نویس recorder با postcondition ناقص شناسایی و اصلاح شدند. پیش‌نویس recorder تا تکمیل شرط، از مسیر اعتبارسنجی و اجرا عبور نمی‌کند.
