@@ -15,6 +15,9 @@ AutoYar یک نمونهٔ محلی آزمایشی است. مجازبودن کا�
 
 ## محدودیت‌ها و ملاحظات
 
+- Canvas فقط actionهای allowlist شده را می‌سازد و عنوان/مقدارهای کاربر را به‌عنوان متن در DOM قرار می‌دهد؛ workflow واردشده همچنان غیرقابل‌اعتماد است.
+- workflowهای recorder که شرط نتیجهٔ کلیک ندارند فقط به‌صورت draft در Canvas باز می‌شوند؛ prepare، export و run از اعتبارسنجی schema عبور می‌کنند و workflow ناقص را رد می‌کنند.
+
 - محتوای DOM و workflow واردشده غیرقابل‌اعتماد است. انتخابگر اشتباه یا صفحهٔ مخرب هنوز می‌تواند رفتار نامطلوب ایجاد کند؛ پیش از اجرا بازبینی کنید.
 - `chrome.storage.local` و `chrome.storage.session` این نسخه رمزگذاری application-level ندارند. دادهٔ حساس در variable، workflow یا گزارش وارد نکنید.
 - تصویر ذخیره‌شده با `saveImage` در Downloads باقی می‌ماند؛ حذف خودکار یا retention policy موجود نیست.

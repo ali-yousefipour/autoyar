@@ -10,7 +10,7 @@ function exactOrigin(x){if(originOf(x)!==x)throw Error('Use exact origin (no pat
 function string(x,max=2048){if(typeof x!=='string'||!x.length||x.length>max)throw Error('Invalid string');return x;}
 function timeout(x=60000){if(!Number.isInteger(x)||x<250||x>180000)throw Error('Invalid timeout');return x;}
 function scalar(x){if(x===null||typeof x==='boolean'||(typeof x==='number'&&Number.isFinite(x))||(typeof x==='string'&&x.length<=16384))return x;throw Error('Expected scalar');}
-function ref(x){if(obj(x)&&own(x,'var'))return {var:name(x.var)};return {literal:scalar(x)};}
+function ref(x){if(obj(x)&&own(x,'var'))return {var:name(x.var)};if(obj(x)&&own(x,'literal')){if(Object.keys(x).length!==1)throw Error('Invalid literal reference');return {literal:scalar(x.literal)};}return {literal:scalar(x)};}
 function condition(c){if(!obj(c))throw Error('Condition required');const selector=string(c.selector);if(!['visible','enabled','hidden','textEquals','valueEquals','imageReady','imageMissing'].includes(c.state))throw Error('Unknown DOM condition');return {selector,state:c.state,...(['textEquals','valueEquals'].includes(c.state)?{value:ref(c.value)}:{})};}
 export function validateWorkflow(w){
   if(!obj(w)||w.version!==2||!obj(w.tabs)||!Array.isArray(w.steps)||!w.steps.length)throw Error('Workflow version 2 required');
