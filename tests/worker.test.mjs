@@ -13,6 +13,7 @@ globalThis.chrome = {
   runtime: {
     id: "autoyar-test-extension",
     getURL: path => `chrome-extension://autoyar-test-extension/${path}`,
+    connectNative: () => { calls.push({ type: "connectNative" }); throw Error("Native host is not configured in this test"); },
     onMessage: { addListener: listener => { messageListener = listener; } }
   },
   sidePanel: { setPanelBehavior: async () => {} },
@@ -103,4 +104,14 @@ test("extension pages from another extension cannot start recording", async () =
   }, () => { replied = true; });
   assert.equal(accepted, undefined);
   assert.equal(replied, false);
+});
+
+test("Native Messaging requests are limited to AutoYar extension pages", async () => {
+  const rejected = await send({ type: "nativeCall", command: "PING" }, {
+    id: chrome.runtime.id,
+    url: "https://example.test/"
+  });
+  assert.equal(rejected.ok, false);
+  assert.match(rejected.error, /غیرمجاز/);
+  assert.equal(calls.some(call => call.type === "connectNative"), false);
 });

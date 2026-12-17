@@ -4,7 +4,8 @@
 - E2E به‌کمک manifest موقت با دو host محلی از پیش مجاز اجرا می‌شود؛ UI مجوز اختیاری Chrome به‌تنهایی پوشش داده نشده است.
 - Go در PATH محیط محلی نبود و دریافت مستقیم آرشیو Go پاسخ 404 داد؛ EXE محلی ساخته/اجرا نشده است.
 - برنامهٔ Windows فعلی کنسولی است؛ UI native، DPI، theme، shortcut و keyboard flow ندارد.
-- Native Messaging، Scheduler، durable queue و resume پس از restart وجود ندارند.
+- Native Messaging در شاخهٔ توسعه فقط handshake/status و انتقال کتابخانهٔ workflow را دارد؛ نصب واقعی Chrome و Registry هنوز تأیید نشده و فرمان‌های اجرا، ضبط و صف وجود ندارند.
+- Scheduler، durable queue و resume پس از restart وجود ندارند.
 - Studio ویرایش JSON دارد؛ Drag & Drop، undo/redo و فرم‌های قابل‌ویرایش کامل ندارند.
 - ضبط به click و fill محدود است و مقدار تایپ‌شده را ذخیره نمی‌کند؛ همهٔ رویدادهای مرورگر ضبط نمی‌شوند.
 - Selectorها CSS هستند؛ XPath/ARIA fallback، iframe و shadow DOM پشتیبانی کامل ندارند.

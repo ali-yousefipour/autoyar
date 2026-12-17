@@ -1,8 +1,10 @@
 import { originOf, permissionPattern, validateStep, MAX_STEPS } from "./core.mjs";
+import { NativeMessagingClient, NATIVE_COMMANDS } from "./native-client.mjs";
 
 chrome.sidePanel.setPanelBehavior({ openPanelOnActionClick: true }).catch(() => {});
 
 let serial = Promise.resolve();
+const nativeClient = new NativeMessagingClient(chrome.runtime);
 const getRecording = async () => (await chrome.storage.session.get("recording")).recording;
 const extensionUrl = file => chrome.runtime.getURL(file);
 
@@ -60,12 +62,24 @@ chrome.tabs.onUpdated.addListener((tabId, change) => {
 });
 
 chrome.runtime.onMessage.addListener((message, sender, reply) => {
-  const allowedTypes = new Set(["recordStart", "recordStop", "recordEvent", "inject"]);
+  const allowedTypes = new Set(["recordStart", "recordStop", "recordEvent", "inject", "nativeStatus", "nativeCall"]);
   if (sender.id !== chrome.runtime.id || !message || !allowedTypes.has(message.type)) return;
 
   serial = serial.catch(() => {}).then(async () => {
     const panel = sender.url === extensionUrl("panel.html");
     const studio = sender.url === extensionUrl("studio.html");
+
+    if (message.type === "nativeStatus") {
+      if (!panel && !studio) throw Error("درخواست غیرمجاز");
+      return { ok: true, status: await nativeClient.request("GET_STATUS") };
+    }
+
+    if (message.type === "nativeCall") {
+      if (!panel && !studio) throw Error("درخواست غیرمجاز");
+      if (!NATIVE_COMMANDS.includes(message.command) || ["HELLO", "GET_STATUS"].includes(message.command)) throw Error("فرمان Native Messaging مجاز نیست");
+      if (message.payload !== undefined && (!message.payload || typeof message.payload !== "object" || Array.isArray(message.payload))) throw Error("ساختار درخواست نامعتبر است");
+      return { ok: true, result: await nativeClient.request(message.command, message.payload || {}) };
+    }
 
     if (message.type === "recordEvent") {
       const recording = await getRecording();

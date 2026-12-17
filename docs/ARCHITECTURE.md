@@ -28,9 +28,9 @@ Manifest مجوزهای `storage`, `scripting`, `tabs`, `sidePanel`, `downloads`
 - `studioJournal` فقط آخرین اجرای محلی را در اختیار دارد و intent/confirmed/uncertain ثبت می‌کند. این مورد صف چندکاربره، SQLite، checkpoint قابل resume یا recovery خودکار نیست.
 - تصویر گرفته‌شده در v2 در حافظهٔ فرایند نگه داشته می‌شود؛ `saveImage` دانلود اختیاری در Downloads ایجاد می‌کند. cleanup خودکار فایل ارائه نشده است.
 
-## Windows companion فعلی
+## Windows companion و Native Messaging
 
-`desktop/main.go` فایل‌های `desktop/extension/*` را embed می‌کند، در پوشهٔ تنظیمات کاربر مستقر می‌کند و راهنمای متنی برای Load unpacked می‌دهد. این یک راه‌انداز کنسولی است؛ UI بومی، Native Messaging، Registry، updater، scheduler یا کنترل زندهٔ افزونه ندارد.
+`desktop/main.go` فایل‌های `desktop/extension/*` را embed می‌کند، در پوشهٔ تنظیمات کاربر مستقر می‌کند و راهنمای متنی برای Load unpacked می‌دهد. در صورت انتخاب صریح کاربر، Native Host نسخه‌دار را کنار manifest کپی و کلید HKCU Chrome را ثبت/حذف می‌کند. `desktop/nativehost` framing و فرمان‌ها را مدیریت می‌کند و فقط workflow v2 را زیر `%APPDATA%\AutoYar\workflows` نگه می‌دارد. Studio با Native Messaging وضعیت و کتابخانهٔ دسکتاپ را می‌خواند و workflow را به‌صورت صریح وارد/صادر می‌کند. این هنوز راه‌انداز کنسولی است؛ UI بومی، updater، scheduler و اجرای workflow از Desktop وجود ندارد.
 
 ## مرزهای معماری که هنوز وجود ندارند
 

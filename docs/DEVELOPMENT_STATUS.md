@@ -12,8 +12,8 @@
 | انتقال PNG/JPEG در صفحات ساختگی | VERIFIED | آزمون DOM و E2E در Chromium Playwright؛ سرور مقصد واقعی آزمایش نشده است. |
 | ورود CSV | PARTIAL | CSV تک‌ستونهٔ ساده؛ Excel/XLSX، تطبیق ستون و اعتبارسنجی دسته‌ای وجود ندارد. |
 | Studio بصری | PARTIAL | نمایش مراحل و ویرایش JSON؛ Drag & Drop، undo/redo و canvas واقعی وجود ندارد. |
-| Windows application | PARTIAL | سورس راه‌انداز Go کنسولی موجود است؛ رابط GUI، DPI، آیکون و workflow designer بومی وجود ندارد. |
-| Native Messaging دوطرفه | NOT_IMPLEMENTED | Host، manifest رجیستری و handshake پیاده نشده‌اند. برای بستهٔ سازمانی، ID و کلید پایدار افزونه نیز وجود ندارد. |
+| Windows application | PARTIAL | راه‌انداز Go کنسولی اکنون ثبت اختیاری Native Host برای کاربر جاری و کپی executable نسخه‌دار را دارد؛ رابط GUI، DPI، آیکون و workflow designer بومی وجود ندارد. |
+| Native Messaging دوطرفه | PARTIAL | Go host با framing نسخهٔ ۱، شناسهٔ درخواست، handshake، timeout/reconnect سمت extension، allowlist و ذخیره‌سازی workflow v2 اضافه شده‌اند. منوی launcher ثبت/حذف HKCU و Studio فهرست/ورود/خروج کتابخانه را دارد. آزمون Go و اتصال Windows/Chrome نصب‌شده هنوز باید اجرا شود؛ کلید عمومی ثابت extension عرضه نشده است. |
 | صف durable و resume | PARTIAL | یک journal محلی و وضعیت intent/confirmed/uncertain؛ صف SQLite، checkpoint بازیابی‌پذیر و resume خودکار وجود ندارد. |
 | scheduler | NOT_IMPLEMENTED | زمان‌بندی خودکار یا Windows Task Scheduler تنظیم نشده است. |
 | فایل‌ها | PARTIAL | تصویر same-origin با MIME/امضای فایل و سقف حجم؛ مسیر مجاز عمومی، SHA-256 فایل ورودی، cleanup خودکار و Excel وجود ندارد. |

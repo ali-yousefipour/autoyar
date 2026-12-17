@@ -1,23 +1,33 @@
 # گزارش آزمون AutoYar
 
-آخرین اجرای کامل محلی: ۲۰۲۶-۱۲-۱۸ روی Windows، Node.js 22.23.1، Python 3.14.6 و Chromium همراه Playwright 1.56.1.
+آخرین اجرای محلی افزونه: ۲۰۲۶-۱۲-۱۸ روی Windows، Node.js 22.23.1، Python 3.14.6 و Chromium همراه Playwright 1.56.1.
 
 ## موفق
 
-- `node --test tests/*.test.mjs`: **۲۶ موفق، ۰ ناموفق**.
+- `node --test tests/*.test.mjs`: در پایهٔ v0.4.0 **۲۶ موفق، ۰ ناموفق** بود؛ اجرای این شاخه **۳۲ موفق، ۰ ناموفق** است.
   - ۶ آزمون هستهٔ v1.
   - ۱۷ آزمون موتور v2، شامل ۱۰۰۰ رکورد ساختگی، هویت، تصویر و عدم تکرار کلیک نامطمئن.
-  - ۳ آزمون worker: سازگاری recorder v1 و v2، حذف مقدار ورودی، کنترل origin و رد پیام افزونهٔ دیگر.
+  - ۴ آزمون worker: سازگاری recorder v1 و v2، حذف مقدار ورودی، کنترل origin، رد پیام افزونهٔ دیگر و محدودیت درخواست Native Messaging.
+  - ۵ آزمون Native client: handshake، همبستگی request ID، قطع ارتباط، عدم تکرار write، سقف payload و retry محدود.
 - `node --check` برای فایل‌های JS/MJS افزونه و parse کردن `manifest.json`: موفق.
 - `python tests/dom_test.py`: **۳ سناریو موفق**؛ انتظار DOM، تصویر/آپلود ساختگی، لغو و رد selector مبهم.
 - `python tests/browser_test.py` روی Chromium همراه Playwright: موفق؛ افزونه load شد، دو origin محلی، جریان عکس ساختگی و ضبط بدون مقدار ورودی کار کردند.
 - اسکن الگوهای متداول کلید GitHub/Google، private key و کد ملی عددی در checkout: **بدون match**.
 
+## تغییرهای شاخهٔ `feature/native-messaging-bridge`
+
+- `node --test tests/*.test.mjs`: **۳۲ موفق، ۰ ناموفق**.
+- `python tests/dom_test.py`: **۳ سناریو موفق**.
+- `python tests/browser_test.py` روی Chromium همراه Playwright: هر دو سناریوی افزونه موفق؛ ضبط و انتقال تصویر روی fixtureهای localhost.
+- `node scripts/secret-scan.mjs`: **۸۷ فایل بررسی‌شده، بدون match**.
+- آزمون‌های Go برای Host و Store اضافه شده‌اند، اما هنوز اجرا نشده‌اند: Go روی ماشین موجود نیست و دریافت مستقیم بستهٔ رسمی در این محیط 404 برگرداند. workflowهای CI و Windows Build اکنون `go test ./...` را اجرا می‌کنند؛ نتیجهٔ این commit هنوز در دسترس نیست.
+- اتصال Native Messaging به Chrome نصب‌شده و تغییر Registry آزمایش نشده‌اند. نسخهٔ feature از این مسیر برای آزمون محلی استفاده نکرده است.
+
 ## ناموفق یا انجام‌نشده
 
 - همان E2E روی Chrome نصب‌شده ابتدا منتظر Service Worker ماند و timeout شد؛ علت نهایی مشخص نیست. این نتیجه به‌عنوان آزمون موفق Chrome ثبت نمی‌شود.
 - اجرای E2E قدیمی ابتدا به‌دلیل `wait_for_function` با CSP صفحهٔ افزونه برخورد کرد؛ harness اصلاح شد تا از انتظار locator استفاده و در مسیر خطا browser را ببندد.
-- Go روی ماشین محلی نصب نبود و EXE محلی اجرا نشد. در عوض Windows CI ساخت x64 و smoke test بسته‌ها را با موفقیت انجام داد؛ شواهد Hosted CI پایین آمده‌اند.
+- Go روی ماشین محلی نصب نیست؛ build/EXE این شاخه در انتظار CI Windows است. شواهد Windows CI ذکرشده در بخش بعد مربوط به v0.4.0 است، نه این تغییر.
 - نصب واقعی extension در Chrome، Registry، Native Messaging، Windows UI، recovery پس از restart، خطیار و ۱۰۰۰ رکورد واقعی اجرا نشدند.
 
 ## Hosted CI و ساخت Windows

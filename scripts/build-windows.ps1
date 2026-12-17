@@ -27,6 +27,7 @@ try {
     Write-Output (go version)
     Push-Location (Join-Path $root 'desktop')
     try {
+        go test ./...
         go vet ./...
         New-Item -ItemType Directory -Force -Path (Join-Path $root 'dist') | Out-Null
         go build -trimpath -ldflags '-s -w' -o (Join-Path $root 'dist\AutoYar-Setup-0.4.0-x64.exe') .
