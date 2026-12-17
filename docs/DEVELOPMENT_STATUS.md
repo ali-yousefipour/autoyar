@@ -22,7 +22,7 @@
 | بستهٔ سازمانی | PARTIAL | Windows workflow آرشیو ارزیابی شامل extension و راهنما می‌سازد؛ CRX امضاشده، ID ثابت و نصب اجباری ارائه نمی‌شود. |
 | آزمون مرورگر | VERIFIED / BLOCKED | E2E افزونه روی Chromium همراه Playwright موفق؛ اجرای Service Worker در Chrome نصب‌شده در این محیط شروع نشد. |
 | کامپایل Windows x64 | VERIFIED (CI) | Windows Build run #7 موفق: Go 1.27.5، `go vet`، ساخت x64، استخراج Setup و Portable و تطبیق SHA256 پانزده فایل extension. خروجی unsigned است. Go روی این ماشین نصب نیست. |
-| امضای دیجیتال | BLOCKED | Setup محلی ۰٫۳٫۰ `NotSigned` است؛ گواهی و کلید معتبر ارائه نشده‌اند. |
+| امضای دیجیتال | BLOCKED | EXEهای ۰٫۴٫۰ در CI unsigned ساخته شدند؛ گواهی و کلید معتبر Authenticode ارائه نشده است. |
 | CI و Release | PARTIAL | چهار workflow شامل CI، Chromium E2E، Security/CodeQL و Windows Build روی head ادغام‌شده موفق‌اند. انتشار tag `v0.4.0` و Release هنوز باید اجرا و بررسی شود. |
 | مستندات و ممیزی secret | VERIFIED | وضعیت مستند و الگوهای کلید/token/کد ملی روی checkout بررسی شدند؛ matchی پیدا نشد. |
 

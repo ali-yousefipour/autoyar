@@ -7,4 +7,4 @@
 - فایل‌ها unsigned هستند؛ گواهی Authenticode ارائه نشده است.
 - Native Messaging، نصب Chrome Enterprise، CRX، Scheduler، GUI بومی و durable queue در این Release نیستند.
 - workflow خطیار روی سامانهٔ واقعی آزمایش نشده است؛ روی دادهٔ واقعی استفاده نکنید.
-- ZIP سازمانی عمداً منتشر نشده، چون ID/کلید ثابت افزونه و Update Manifest نداریم.
+- `AutoYar-0.4.0-Enterprise.zip` فقط بستهٔ ارزیابی شامل extension unpacked و راهنما است؛ CRX امضاشده، ID ثابت و نصب اجباری سازمانی فراهم نیست.
