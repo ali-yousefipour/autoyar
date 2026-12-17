@@ -1,0 +1,27 @@
+{
+  "manifest_version": 3,
+  "name": "AutoYar | اتوماسیون‌یار",
+  "version": "0.1.0",
+  "description": "ضبط و اجرای آزمایشی گردش‌کارهای مجاز مرورگر",
+  "minimum_chrome_version": "116",
+  "permissions": [
+    "storage",
+    "scripting",
+    "tabs",
+    "sidePanel"
+  ],
+  "optional_host_permissions": [
+    "https://*/*",
+    "http://*/*"
+  ],
+  "background": {
+    "service_worker": "worker.mjs",
+    "type": "module"
+  },
+  "action": {
+    "default_title": "اتوماسیون‌یار"
+  },
+  "side_panel": {
+    "default_path": "panel.html"
+  }
+}

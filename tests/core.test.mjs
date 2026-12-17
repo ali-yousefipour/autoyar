@@ -1,0 +1,10 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {originOf,permissionPattern,validateWorkflow,validateStep,nextCheckpoint} from "../extension/core.mjs";
+const step={kind:"click",selector:"html > body > button",fingerprint:{tag:"button",type:"",role:""}};
+test("origin restricted to http(s)",()=>{assert.equal(originOf("https://example.test/path"),"https://example.test");assert.throws(()=>originOf("file:///tmp/x"));assert.throws(()=>originOf("https://u:p@example.test"));});
+test("permission pattern",()=>assert.equal(permissionPattern("https://example.test:8443"),"https://example.test/*"));
+test("validate and remove extraneous values",()=>{const w=validateWorkflow({version:1,name:"test",origin:"https://example.test",steps:[{...step,value:"secret"}]});assert.deepEqual(w.steps,[step]);});
+test("reject unknown action and invalid variable",()=>{assert.throws(()=>validateStep({...step,kind:"eval"}));assert.throws(()=>validateStep({...step,kind:"fill",variable:"bad"}));});
+test("reject empty and noncanonical workflow",()=>{assert.throws(()=>validateWorkflow({version:1,name:"test",origin:"https://example.test/path",steps:[step]}));assert.throws(()=>validateWorkflow({version:1,name:"test",origin:"https://example.test",steps:[]}));});
+test("checkpoint",()=>{assert.deepEqual(nextCheckpoint(0,"intent"),{index:0,phase:"intent"});assert.throws(()=>nextCheckpoint(-1,"done"));});
