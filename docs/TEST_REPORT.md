@@ -12,6 +12,8 @@
 - Go روی ماشین محلی نصب نیست؛ `go test`/`go vet` و ساخت Windows روی ماشین محلی اجرا نشدند. Windows Build در CI PR #9 اجرای Go، ساخت x64 و smoke بسته‌ها را با موفقیت انجام داد.
 - هر چهار workflow روی PR #9 و head `90ec3f41f221f4d9ca35f0baff27c8a7f4af15b3` موفق شدند: CI `50181897036`، Browser E2E `50181896802`، Windows Build `50181896816`، Security `50181896878`.
 - Artifact Windows آزمایشی run `50181896816`: ۵٬۱۲۴٬۳۲۴ بایت، digest `sha256:2ac4378ed4115aa267af9b3138e4a6fc1a77fbdc2fe0428dca65f26c485ab0f8`، انقضا ۲۰۲۶-۱۲-۳۱. این artifact release نیست.
+- PR #9 در `f9951d01e62a26db59e60a2dca25338809556bb8` ادغام شد و main محلی با origin/main همگام است. چهار workflow روی push به commit ادغام موفق شدند: CI `50182863286`، Browser E2E `50182863322`، Windows Build `50182863396`، Security `50182863385`.
+- Artifact Windows main run `50182863396`: ۵٬۱۲۴٬۹۹۳ بایت، digest `sha256:85754e1d2455e580735d5bf36f87a1bb83216cac4f8e9e3b1430081ec6dff1c2`، انقضا ۲۰۲۶-۱۲-۳۱. این artifact release نیست.
 - آزمون Chromium Playwright، Chrome نصب‌شده و تعامل واقعی ماوس را اثبات نمی‌کند.
 
 ## سابقهٔ Canvas و ادغام قبلی

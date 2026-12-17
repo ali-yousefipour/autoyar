@@ -15,12 +15,12 @@
 | سناریوی خطیار | BLOCKED | مجوز و محیط test واقعی، selectorهای تأییدشده و کنترل هویت لازم است. |
 | نصب و upgrade | PARTIAL | Load unpacked دستی و ثبت/لغو ثبت opt-in میزبان در HKCU اضافه شده؛ installer بومی، ارتقای خودکار و حذف فایل‌های نصب هنوز وجود ندارند. |
 | زمان‌بندی | NOT_IMPLEMENTED | برنامه‌ریز محلی و جلوگیری از هم‌پوشانی Job لازم است. |
-| QA | PARTIAL | ۳۶ آزمون Node، ۳ سناریوی DOM، E2E محلی Chromium، بررسی syntax/manifest، hash همسان و secret scan موفق‌اند. چهار workflow PR #9 نیز سبزند؛ Chrome/Registry واقعی و recovery پس از restart باقی است. |
+| QA | PARTIAL | ۳۶ آزمون Node، ۳ سناریوی DOM، E2E محلی Chromium، بررسی syntax/manifest، hash همسان و secret scan موفق‌اند. چهار workflow PR #9 و push main نیز سبزند؛ Chrome/Registry واقعی و recovery پس از restart باقی است. |
 | ساخت Windows | VERIFIED (CI) | Windows Build PR #6 ساخت Setup/Portable x64، استخراج smoke و تطبیق هش ۱۶ فایل embedded را گذراند؛ EXE unsigned است و Go محلی نصب نیست. |
 | امنیت و امضا | PARTIAL | محدودسازی origin و توقف در ابهام؛ ممیزی کامل و Authenticode certificate موجود نیست. |
 | CI/CD | VERIFIED (CI) | چهار workflow روی PR #6 و PR #7 و push به main موفق‌اند؛ artifactهای Windows و Chrome برای ۱۴ روز در Actions ذخیره شده‌اند. Release v0.4.0 پیش از Native Host و Canvas ساخته شد؛ release جدید منتشر نشده است. |
 | مستندات | PARTIAL | مستندات current و status ایجاد شدند؛ باید با نتایج CI/release همگام شوند. |
 | انتشار | VERIFIED (v0.4.0) | PRها، tag و Release `v0.4.0` prerelease موفق‌اند؛ این tag پیش از ادغام Native Host ساخته شده و Canvas را نیز شامل نمی‌شود. |
-| sync نهایی | VERIFIED | پس از PR #8، main محلی و origin/main روی 5fc0cd481ccc33e4feb9dd6030968750f8a82979 همسان شدند؛ شاخه‌های کاری نگهداری شده‌اند. تغییرهای شاخهٔ جاری پس از merge باید دوباره sync شوند. |
+| sync نهایی | VERIFIED | PR #9 با commit `f9951d01e62a26db59e60a2dca25338809556bb8` ادغام شد؛ main محلی و origin/main روی همین SHA همسان‌اند و چهار workflow push موفق شدند؛ شاخه‌های کاری حفظ شده‌اند. |
 
 جزئیات قابل حسابرسی در [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md) و [TEST_REPORT.md](TEST_REPORT.md) است.
