@@ -26,7 +26,15 @@ PR [#1](https://github.com/ali-yousefipour/autoyar/pull/1) با head برابر 
 
 Windows Build با Go 1.27.5 روی `windows/amd64` موفق شد: `go vet ./...`، ساخت Setup و Portable، استخراج هر دو بسته در مسیر موقت و تطبیق SHA-256 پانزده فایل extension. اسکریپت ۸ فایل خروجی را checksum کرد و artifact کامل ۳٬۱۱۰٬۶۸۸ بایت بود؛ digest آرشیو artifact برابر `sha256:7961e1850d30e9cf9953e0ae5ef27026ed180ffb3af8778222636768d7b010e1` است. این آزمون، امضای دیجیتال یا اجرای تعاملی GUI را تأیید نمی‌کند. EXE عمداً unsigned است.
 
-Browser E2E روی Ubuntu 24.04 و Chromium همراه Playwright موفق بود. Chrome نصب‌شدهٔ کاربر همچنان به‌عنوان آزمون موفق گزارش نمی‌شود. Release tag و دارایی‌های عمومی هنوز باید ساخته و دانلود شوند.
+Browser E2E روی Ubuntu 24.04 و Chromium همراه Playwright موفق بود. Chrome نصب‌شدهٔ کاربر همچنان به‌عنوان آزمون موفق گزارش نمی‌شود.
+
+## تأیید نهایی پیش‌انتشار v0.4.0
+
+- [Release workflow run #1](https://github.com/ali-yousefipour/autoyar/actions/runs/50158881649) روی tag `v0.4.0` موفق شد؛ tag به commit `7eb5148a8812810db6573a79f6f1b484e35e30b2` اشاره دارد و GitHub آن را prerelease ثبت کرده است.
+- هر ۹ فایل Release در پوشهٔ محلی `dist/` دریافت شدند؛ اندازه و digest هرکدام با GitHub مطابقت داشت. هر ۸ فایل فهرست‌شده در `SHA256SUMS.txt` از نو هش و تأیید شدند.
+- Setup و Portable EXEهای دانلودشده در Windows با `--extract` اجرا شدند. استخراج در مسیرهای موقت انجام شد و ۱۵ فایل extension با SHA-256 با checkout برابر بودند.
+- `Get-AuthenticodeSignature` برای هر دو EXE مقدار `NotSigned` برگرداند. این smoke test رابط GUI، Native Messaging یا نصب واقعی در Chrome را تأیید نمی‌کند.
+- گزارش قابل دانلود Release در زمان Windows packaging و پیش از اجرای مرحلهٔ انتشار تولید شد؛ بنابراین عبارت pending انتشار در آن snapshot همان لحظه را توصیف می‌کند. این فایل در `dist/` با digest `d8d8ed4c3d4c9c289676bf6c5f78d8e1ab03304de704530d4358fc54b1daf470` نگهداری شده است؛ این سند وضعیت نهایی پس از انتشار را ثبت می‌کند.
 
 ## تفسیر
 

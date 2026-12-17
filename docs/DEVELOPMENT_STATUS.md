@@ -4,7 +4,7 @@
 
 | قابلیت | وضعیت | شواهد / محدودیت |
 |---|---|---|
-| همسان‌سازی GitHub و آرشیو ۰٫۳٫۰ | VERIFIED | PR #1 ادغام شده؛ `main` محلی پس از fast-forward با `origin/main` برابر و clean بود. انتشار نسخه هنوز جداگانه pending است. |
+| همسان‌سازی GitHub و آرشیو ۰٫۳٫۰ | VERIFIED | PR #1 ادغام شده؛ history پایه حفظ شد و `v0.4.0` از commit `7eb5148a8812810db6573a79f6f1b484e35e30b2` منتشر شد. |
 | recorder و replay نسخهٔ ۱ | VERIFIED | آزمون worker؛ پنل قبلی و تعریف‌های `workflows` حفظ شده‌اند. اجرای E2E نسخهٔ ۱ در side panel واقعی انجام نشده است. |
 | recorder چندتب نسخهٔ ۲ | VERIFIED | آزمون worker و آزمون Chromium با دو صفحهٔ localhost ساختگی. |
 | اعتبارسنجی workflow v2، حلقه، شرط و سقف اجرا | VERIFIED | ۱۷ آزمون موتور؛ شامل ۱۰۰۰ ردیف ساختگی. |
@@ -23,7 +23,7 @@
 | آزمون مرورگر | VERIFIED / BLOCKED | E2E افزونه روی Chromium همراه Playwright موفق؛ اجرای Service Worker در Chrome نصب‌شده در این محیط شروع نشد. |
 | کامپایل Windows x64 | VERIFIED (CI) | Windows Build run #7 موفق: Go 1.27.5، `go vet`، ساخت x64، استخراج Setup و Portable و تطبیق SHA256 پانزده فایل extension. خروجی unsigned است. Go روی این ماشین نصب نیست. |
 | امضای دیجیتال | BLOCKED | EXEهای ۰٫۴٫۰ در CI unsigned ساخته شدند؛ گواهی و کلید معتبر Authenticode ارائه نشده است. |
-| CI و Release | PARTIAL | چهار workflow شامل CI، Chromium E2E، Security/CodeQL و Windows Build روی head ادغام‌شده موفق‌اند. انتشار tag `v0.4.0` و Release هنوز باید اجرا و بررسی شود. |
+| CI و Release | VERIFIED | چهار workflow و Release workflow موفق‌اند؛ `v0.4.0` به‌صورت prerelease با ۹ asset منتشر و هر ۸ checksum تأیید شد. جزئیات در گزارش آزمون است. |
 | مستندات و ممیزی secret | VERIFIED | وضعیت مستند و الگوهای کلید/token/کد ملی روی checkout بررسی شدند؛ matchی پیدا نشد. |
 
 ## مواردی که نباید عملیاتی معرفی شوند
@@ -32,4 +32,4 @@
 - یک آزمون ۱۰۰۰ ردیفی شبیه‌سازی‌شده، آزمون بار در سامانه یا ۱۰۰۰ عملیات واقعی نیست.
 - موفقیت در Chromium Playwright معادل Chrome نصب‌شده یا خطیار production نیست.
 - راه‌انداز Go قدیمی، نصب‌کنندهٔ GUI، Native Host یا ارتباط زندهٔ Desktop-Chrome نیست.
-- Stage 19–21: PR #1 و Actions تأیید شده‌اند؛ tag و Release قابل دریافت هنوز تأیید نشده‌اند.
+- Stage 19–21: PRها، Actions، tag، prerelease و دانلود/checksum دارایی‌ها تأیید شده‌اند. این مراحل انتشار کامل‌اند؛ پذیرش محصول به علت قابلیت‌های ناقص بالا کامل نیست.
