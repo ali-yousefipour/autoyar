@@ -6,7 +6,8 @@
 Chrome Manifest V3
 ├── worker.mjs             دروازهٔ پیام و هماهنگ‌کنندهٔ ضبط v1/v2
 ├── panel.html / panel.mjs سازگاری workflow تک‌دامنهٔ v1
-├── studio.html / studio.mjs استودیو JSON و workflow نسخهٔ ۲
+├── studio.html / studio.mjs Canvas بصری، JSON پیشرفته و workflow نسخهٔ ۲
+├── studio.css              چیدمان RTL و کنترل‌های Canvas
 ├── content.js             recorder و runner محدود v1
 ├── recorder.js            ثبت رویداد برای v2
 ├── runner-v2.mjs          schema، interpreter، scope، journal و بودجهٔ عملیات
@@ -21,10 +22,18 @@ Manifest مجوزهای `storage`, `scripting`, `tabs`, `sidePanel`, `downloads`
 - v2: `runner-v2.mjs` و Studio، چند origin/tab، schema نسخه‌دار، branch، loop، انتظار شرطی، استخراج و انتقال آزمایشی تصویر. هر کلیک و upload باید postcondition داشته باشد؛ شرط از پیش برقرار، کلیک را متوقف می‌کند.
 - مقدارهای ورودی در زمان اجرا وارد می‌شوند. recorder مقدار رویداد ورودی را ذخیره نمی‌کند. تعریف workflow واردشده همچنان غیرقابل‌اعتماد است.
 
+## Canvas و پیش‌نویس‌ها
+
+- نوار بلوک‌ها فقط actionهای تعریف‌شده در schema v2 را می‌سازد. فیلدهای تب، selector، timeout، متغیر/مقدار و شرط نتیجه با DOM امن و بدون تفسیر کد ساخته می‌شوند.
+- فهرست‌های ریشه و شاخه‌های if/foreach بلوک را به‌صورت تودرتو نمایش می‌دهند. بلوک در همان فهرست با drag/drop یا کنترل بالا/پایین جابه‌جا می‌شود؛ افزودن به فهرست تودرتو و حذف/تکثیر نیز در دسترس است.
+- Undo/Redo تا ۱۰۰ snapshot را فقط در حافظهٔ همان نشست نگه می‌دارد. با بارگذاری workflow دیگر یا شروع خروجی recorder، تاریخچه پاک می‌شود و پس از reload حفظ نمی‌شود.
+- کلیک‌های recorder بدون postcondition قابل اجرا نیستند. Studio آن‌ها را پیش‌نویس نشان می‌دهد تا کاربر شرط را تعیین کند؛ prepare و run همچنان از validateWorkflow عبور می‌کنند و workflow ناقص را رد می‌کنند.
+
 ## ذخیره‌سازی فعلی
 
 - تعریف workflow و تاریخچه در `chrome.storage.local`.
 - نشست ضبط در `chrome.storage.session`؛ بسته‌شدن مرورگر ممکن است نشست ضبط را پاک کند.
+- تاریخچهٔ ویرایش Canvas فقط در حافظهٔ صفحه است و در storage ذخیره نمی‌شود.
 - `studioJournal` فقط آخرین اجرای محلی را در اختیار دارد و intent/confirmed/uncertain ثبت می‌کند. این مورد صف چندکاربره، SQLite، checkpoint قابل resume یا recovery خودکار نیست.
 - تصویر گرفته‌شده در v2 در حافظهٔ فرایند نگه داشته می‌شود؛ `saveImage` دانلود اختیاری در Downloads ایجاد می‌کند. cleanup خودکار فایل ارائه نشده است.
 
