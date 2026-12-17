@@ -86,12 +86,34 @@ test("version 2 recording accepts only its selected tab and origin", async () =>
     selector: "button[data-testid=search]",
     post: { selector: "", state: "visible" }
   });
+  for (const [kind, field, raw] of [
+    ["select", "value", "private option"],
+    ["check", "checked", true],
+    ["fill", "value", "private text"]
+  ]) {
+    assert.deepEqual(await send({
+      type: "recordEvent",
+      step: { kind, selector: `#${kind}`, [field]: raw }
+    }, { id: chrome.runtime.id, url: "https://example.test/form", tab: { id: 11 }, frameId: 0 }), { ok: true });
+  }
+  assert.deepEqual(state.recording.steps.slice(1), [
+    { kind: "select", tab: "source", selector: "#select", value: { var: "v2" } },
+    { kind: "check", tab: "source", selector: "#check", checked: { var: "v3" } },
+    { kind: "fill", tab: "source", selector: "#fill", value: { var: "v4" } }
+  ]);
+  assert(!JSON.stringify(state.recording).includes("private option"));
+  assert(!JSON.stringify(state.recording).includes("private text"));
+  const invalid = await send({ type: "recordEvent", step: { kind: "script", selector: "#bad" } }, {
+    id: chrome.runtime.id, url: "https://example.test/form", tab: { id: 11 }, frameId: 0
+  });
+  assert.equal(invalid.ok, false);
+  assert.equal(state.recording.steps.length, 4);
   const rejected = await send({
     type: "recordEvent",
     step: { kind: "click", selector: "#save" }
   }, { id: chrome.runtime.id, url: "https://evil.test/form", tab: { id: 11 }, frameId: 0 });
   assert.equal(rejected.ok, false);
-  assert.equal(state.recording.steps.length, 1);
+  assert.equal(state.recording.steps.length, 4);
   assert(calls.some(call => call.type === "executeScript" && call.details.files[0] === "recorder.js"));
   await send({ type: "recordStop" }, studio);
 });

@@ -5,7 +5,7 @@
   const enabled=e=>visible(e)&&!e.matches(':disabled')&&!e.closest('[inert],[aria-disabled=true],[aria-busy=true]')&&getComputedStyle(e).pointerEvents!=='none';
   function validImage(b,m){return b.length>8&&b.length<=5*1024*1024&&(m==='image/png'&&[137,80,78,71,13,10,26,10].every((v,i)=>b[i]===v)||m==='image/jpeg'&&b[0]===255&&b[1]===216&&b[2]===255);}
   function unique(selector){const all=document.querySelectorAll(selector);if(all.length>1)throw Error('Ambiguous selector');const e=all[0];if(e&&denied(e))throw Error('Sensitive field prohibited');return e;}
-  function match(c){const e=unique(c.selector);if(c.state==='hidden')return !visible(e);if(!visible(e))return false;switch(c.state){case 'visible':return true;case 'enabled':return enabled(e);case 'textEquals':return e.textContent.trim()===c.value;case 'valueEquals':return 'value'in e&&e.value===c.value;case 'imageMissing':return e instanceof HTMLImageElement&&(!e.getAttribute('src')|| (e.complete&&e.naturalWidth===0));case 'imageReady':return e instanceof HTMLImageElement&&e.complete&&e.naturalWidth>0;default:throw Error('Invalid condition');}}
+  function match(c){const e=unique(c.selector);if(c.state==='hidden')return !visible(e);if(!visible(e))return false;switch(c.state){case 'visible':return true;case 'enabled':return enabled(e);case 'textEquals':return e.textContent.trim()===c.value;case 'valueEquals':return 'value'in e&&e.value===c.value;case 'checkedEquals':return e instanceof HTMLInputElement&&e.type==='checkbox'&&typeof c.value==='boolean'&&e.checked===c.value;case 'imageMissing':return e instanceof HTMLImageElement&&(!e.getAttribute('src')|| (e.complete&&e.naturalWidth===0));case 'imageReady':return e instanceof HTMLImageElement&&e.complete&&e.naturalWidth>0;default:throw Error('Invalid condition');}}
   const active=new Map();let currentSignal;
   function until(predicate,ms){const signal=currentSignal;return new Promise((resolve,reject)=>{let observer,timer,poll,done=false;function finish(err,value){if(done)return;done=true;observer?.disconnect();clearTimeout(timer);clearInterval(poll);signal?.removeEventListener('abort',abort);err?reject(err):resolve(value);}function abort(){finish(new DOMException('Stopped','AbortError'));}function check(){try{if(signal?.aborted)return abort();const x=predicate();if(x)finish(null,x);}catch(e){finish(e);}}observer=new MutationObserver(check);observer.observe(document.documentElement,{subtree:true,childList:true,attributes:true,characterData:true});signal?.addEventListener('abort',abort,{once:true});poll=setInterval(check,250);timer=setTimeout(()=>finish(Error('Condition timed out')),ms);check();});}
   chrome.runtime.onMessage.addListener((m,sender,reply)=>{
@@ -41,6 +41,17 @@
       if(c.kind==='fill'){
         if(!((e instanceof HTMLInputElement&&['text','search','number'].includes(e.type))||e instanceof HTMLTextAreaElement)||e.readOnly)throw Error('Unsupported input');
         const proto=e instanceof HTMLTextAreaElement?HTMLTextAreaElement.prototype:HTMLInputElement.prototype;Object.getOwnPropertyDescriptor(proto,'value').set.call(e,c.value);e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}));return {};
+      }
+      if(c.kind==='select'){
+        if(!(e instanceof HTMLSelectElement)||e.multiple||typeof c.value!=='string')throw Error('Unsupported select');
+        const options=[...e.options].filter(o=>o.value===c.value&&!o.disabled&&!(o.parentElement instanceof HTMLOptGroupElement&&o.parentElement.disabled));
+        if(options.length!==1)throw Error('Select option must be unique and enabled');
+        if(e.value===c.value)return {};e.value=c.value;if(e.value!==c.value)throw Error('Select value was rejected');
+        e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}));return {};
+      }
+      if(c.kind==='check'){
+        if(!(e instanceof HTMLInputElement)||e.type!=='checkbox'||typeof c.checked!=='boolean')throw Error('Unsupported checkbox');
+        if(e.checked!==c.checked)e.click();return {};
       }
       throw Error('Unsupported command');
     })().then(r=>{active.delete(m.requestId);currentSignal=null;reply({ok:true,...r});},e=>{active.delete(m.requestId);currentSignal=null;reply({ok:false,error:e.message});});return true;

@@ -38,7 +38,7 @@ async function recordStudioEvent(message, sender, recording) {
     throw Error("ضبط یا فرستنده نامعتبر است");
   }
   const step = message.step;
-  if (!step || !["click", "fill"].includes(step.kind) || typeof step.selector !== "string" ||
+  if (!step || !["click", "fill", "select", "check"].includes(step.kind) || typeof step.selector !== "string" ||
       !step.selector || step.selector.length > 2048) throw Error("مرحله ضبط نامعتبر است");
 
   const variable = `v${recording.steps.length + 1}`;
@@ -46,7 +46,9 @@ async function recordStudioEvent(message, sender, recording) {
     kind: step.kind,
     tab: tab.alias,
     selector: step.selector,
-    ...(step.kind === "fill" ? { value: { var: variable } } : { post: { selector: "", state: "visible" } })
+    ...(step.kind === "fill" || step.kind === "select" ? { value: { var: variable } } : {}),
+    ...(step.kind === "check" ? { checked: { var: variable } } : {}),
+    ...(step.kind === "click" ? { post: { selector: "", state: "visible" } } : {})
   });
   await chrome.storage.session.set({ recording });
   return { ok: true };

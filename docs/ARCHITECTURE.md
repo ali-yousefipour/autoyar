@@ -19,12 +19,12 @@ Manifest مجوزهای `storage`, `scripting`, `tabs`, `sidePanel`, `downloads`
 ## دو نسل workflow
 
 - v1: `core.mjs`، `panel.mjs` و workflowهای `chrome.storage.local.workflows`. فقط یک origin و دستورهای محدود click/fill. پنل برای backward compatibility باقی است.
-- v2: `runner-v2.mjs` و Studio، چند origin/tab، schema نسخه‌دار، branch، loop، انتظار شرطی، استخراج و انتقال آزمایشی تصویر. هر کلیک و upload باید postcondition داشته باشد؛ شرط از پیش برقرار، کلیک را متوقف می‌کند.
-- مقدارهای ورودی در زمان اجرا وارد می‌شوند. recorder مقدار رویداد ورودی را ذخیره نمی‌کند. تعریف workflow واردشده همچنان غیرقابل‌اعتماد است.
+- v2: `runner-v2.mjs` و Studio، چند origin/tab، schema نسخه‌دار، branch، loop، انتظار شرطی، استخراج، fill، انتخاب یک گزینه و تغییر وضعیت checkbox و انتقال آزمایشی تصویر. click و upload postcondition صریح می‌خواهند؛ fill/select/check نتیجه را با شرط داده‌شده یا مقدار/وضعیت هدف کنترل می‌کنند.
+- مقدارهای ورودی در زمان اجرا وارد می‌شوند. recorder مقدار متنی، گزینهٔ select یا وضعیت checkbox را ذخیره نمی‌کند؛ برای select/check فقط ارجاع به متغیر می‌سازد. تعریف workflow واردشده همچنان غیرقابل‌اعتماد است.
 
 ## Canvas و پیش‌نویس‌ها
 
-- نوار بلوک‌ها فقط actionهای تعریف‌شده در schema v2 را می‌سازد. فیلدهای تب، selector، timeout، متغیر/مقدار و شرط نتیجه با DOM امن و بدون تفسیر کد ساخته می‌شوند.
+- نوار بلوک‌ها فقط actionهای تعریف‌شده در schema v2 را می‌سازد. فیلدهای تب، selector، timeout، متغیر/مقدار، مرجع boolean و شرط نتیجه با DOM امن و بدون تفسیر کد ساخته می‌شوند.
 - فهرست‌های ریشه و شاخه‌های if/foreach بلوک را به‌صورت تودرتو نمایش می‌دهند. بلوک در همان فهرست با drag/drop یا کنترل بالا/پایین جابه‌جا می‌شود؛ افزودن به فهرست تودرتو و حذف/تکثیر نیز در دسترس است.
 - Undo/Redo تا ۱۰۰ snapshot را فقط در حافظهٔ همان نشست نگه می‌دارد. با بارگذاری workflow دیگر یا شروع خروجی recorder، تاریخچه پاک می‌شود و پس از reload حفظ نمی‌شود.
 - کلیک‌های recorder بدون postcondition قابل اجرا نیستند. Studio آن‌ها را پیش‌نویس نشان می‌دهد تا کاربر شرط را تعیین کند؛ prepare و run همچنان از validateWorkflow عبور می‌کنند و workflow ناقص را رد می‌کنند.

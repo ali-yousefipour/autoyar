@@ -60,6 +60,18 @@ try:
             panel.locator('#redo').click()
             assert [x['kind'] for x in json.loads(panel.locator('#workflow').input_value())['steps']]==['click','wait']
             panel.locator('#undo').click()
+            panel.locator('[data-palette-kind="select"]').click();panel.locator('[data-palette-kind="check"]').click()
+            expect(canvas.nth(2)).to_have_attribute('data-kind','select');expect(canvas.nth(3)).to_have_attribute('data-kind','check')
+            check_ref=panel.locator('#steps > .canvas-list > .canvas-step[data-kind="check"] .canvas-reference')
+            assert check_ref.locator('select:visible').count()==1 and check_ref.locator('input:visible').count()==1
+            check_ref.locator('select').first.select_option('literal')
+            expect(check_ref.locator('select:visible')).to_have_count(2);expect(check_ref.locator('input:visible')).to_have_count(0)
+            check_ref.locator('select').first.select_option('variable')
+            expect(check_ref.locator('select:visible')).to_have_count(1);expect(check_ref.locator('input:visible')).to_have_count(1)
+            panel.locator('#undo').click();panel.locator('#undo').click()
+            assert json.loads(panel.locator('#workflow').input_value())['steps'][3]['checked']=={'var':'enabled'}
+            panel.locator('#undo').click();panel.locator('#undo').click()
+            assert [x['kind'] for x in json.loads(panel.locator('#workflow').input_value())['steps']]==['wait','click']
             panel.locator('.json-editor > summary').click()
             panel.locator('#workflow').fill((ROOT/'fixtures/photo-workflow.json').read_text(encoding='utf-8'));panel.locator('#workflow').dispatch_event('change')
             panel.locator('#inputs').fill(json.dumps({'code':'TEST-001'}));panel.locator('#prepare').click();panel.locator('#grant').click(timeout=5000)
@@ -67,9 +79,23 @@ try:
             print('Optional permissions granted',flush=True)
             panel.locator('#run').click();expect(panel.locator('#status')).to_contain_text('پایان؛',timeout=20000)
             assert dest.locator('#saved').inner_text()=='TEST-001';assert dest.locator('#photo').evaluate('(e)=>e.files[0].size')==(ROOT/'fixtures/sample.png').stat().st_size
+            assert source.locator('#category').input_value()=='north';assert source.locator('#verified').is_checked()
             print('PASS: cross-origin-tab image transfer with delayed DOM and exact identity',flush=True)
-            panel.locator('#scan').click();expect(panel.locator('#recordTabs input')).to_have_count(2);panel.locator('#recordTabs input[data-origin="http://localhost:8765"]').check();panel.locator('#recordStart').click();expect(panel.locator('#status')).to_contain_text('ضبط فعال',timeout=10000);source.locator('#search').fill('TEST-002');source.locator('#search').press('Tab');source.locator('#submit').click();panel.locator('#recordStop').click();expect(panel.locator('#status')).to_contain_text('ضبط پایان',timeout=10000);w=json.loads(panel.locator('#workflow').input_value());assert [x['kind'] for x in w['steps']]==['fill','click'];assert 'TEST-002' not in json.dumps(w)
-            click_card=panel.locator('#steps > .canvas-list > .canvas-step[data-kind="click"]');click_card.locator('.canvas-condition input').fill('#result');panel.locator('#prepare').click();expect(panel.locator('#status')).to_contain_text('ساختار معتبر',timeout=5000);w=json.loads(panel.locator('#workflow').input_value());assert w['steps'][1]['post']['selector']=='#result';assert 'TEST-002' not in json.dumps(w);print('PASS: recorder captures click and parameter only; Canvas completes the required postcondition',flush=True)
+            panel.locator('#scan').click()
+            expect(panel.locator('#recordTabs input')).to_have_count(2)
+            panel.locator('#recordTabs input[data-origin="http://localhost:8765"]').check()
+            panel.locator('#recordStart').click()
+            expect(panel.locator('#status')).to_contain_text('ضبط فعال',timeout=10000)
+            source.locator('#category').focus();source.locator('#category').press('ArrowDown')
+            source.locator('#verified').uncheck()
+            source.locator('#search').fill('TEST-002');source.locator('#search').press('Tab');source.locator('#submit').click()
+            panel.locator('#recordStop').click();expect(panel.locator('#status')).to_contain_text('ضبط پایان',timeout=10000)
+            w=json.loads(panel.locator('#workflow').input_value())
+            assert [x['kind'] for x in w['steps']]==['select','check','fill','click']
+            assert [w['steps'][i]['value'] for i in [0,2]]==[{'var':'v1'},{'var':'v3'}]
+            assert w['steps'][1]['checked']=={'var':'v2'}
+            assert 'local' not in json.dumps(w['steps']) and 'TEST-002' not in json.dumps(w) and '"checked":true' not in json.dumps(w)
+            click_card=panel.locator('#steps > .canvas-list > .canvas-step[data-kind="click"]');click_card.locator('.canvas-condition input').fill('#result');panel.locator('#inputs').fill(json.dumps({'v1':'local','v2':False,'v3':'TEST-003'}));panel.locator('#prepare').click();expect(panel.locator('#status')).to_contain_text('ساختار معتبر',timeout=5000);w=json.loads(panel.locator('#workflow').input_value());assert w['steps'][3]['post']['selector']=='#result';assert 'local' not in json.dumps(w['steps']) and 'TEST-002' not in json.dumps(w);source.locator('#category').select_option('north');source.locator('#verified').check();source.evaluate("document.querySelector('#result').hidden=true;document.querySelector('#result').textContent='';document.querySelector('#search').value=''");panel.locator('#run').click();expect(panel.locator('#status')).to_contain_text('پایان؛',timeout=20000);assert source.locator('#category').input_value()=='local' and not source.locator('#verified').is_checked() and source.locator('#result').inner_text()=='TEST-003';print('PASS: recorder stores no control values; Canvas replays typed select and checkbox inputs on the synthetic page',flush=True)
         finally:
             ctx.close()
 finally: server.shutdown()

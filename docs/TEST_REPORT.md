@@ -1,5 +1,19 @@
 # گزارش آزمون AutoYar
 
+## ضبط و بازپخش select و checkbox — شاخهٔ در حال بررسی
+
+آزمون محلی Windows در ۲۰۲۶-۱۲-۱۸ با داده و صفحه‌های fixture ساختگی:
+
+- `node --test tests/*.test.mjs`: ۳۶ موفق، ۰ ناموفق؛ شامل جداسازی مقدارهای ضبط‌شده، ارجاع boolean، رد نوع نامعتبر پیش از mutation و ثبت journal بدون مقدار ورودی.
+- `python tests/dom_test.py`: موفق؛ select تک‌گزینه‌ای و checkbox، شرط `checkedEquals`، اجرای تکراری بدون event اضافی و رد option غیرفعال، select چندگزینه‌ای و مقدار boolean نامعتبر.
+- `python tests/browser_test.py`: موفق در Chromium همراه Playwright؛ Canvas مرجع متغیر/boolean را ویرایش کرد، recorder فقط نوع و selector را ذخیره کرد و بازپخش واقعی select/check/fill و کلیک در دو صفحهٔ localhost ساختگی انجام شد.
+- `node --check` برای فایل‌های JS/MJS افزونه و parse هر دو manifest: موفق؛ `git diff --check`: موفق.
+- هر ۱۶ فایل `extension/` با `desktop/extension/` برابر SHA-256 هستند. Secret scan: ۸۷ فایل بررسی‌شده، بدون match.
+- Go روی ماشین محلی نصب نیست؛ `go test`/`go vet` و ساخت Windows برای تغییر Native Host محلی اجرا نشدند. بررسی CI این شاخه پس از Push لازم است.
+- آزمون Chromium Playwright، Chrome نصب‌شده و تعامل واقعی ماوس را اثبات نمی‌کند.
+
+## سابقهٔ Canvas و ادغام قبلی
+
 آخرین آزمون محلی تغییرهای Canvas: ۲۰۲۶-۱۲-۱۸ روی Windows، Node.js 22.23.1، Python 3.14.6 و Chromium همراه Playwright 1.56.1.
 
 ## نتیجهٔ محلی
@@ -22,6 +36,7 @@
 - main Windows Build run 22: https://github.com/ali-yousefipour/autoyar/actions/runs/50176489376
 - main Browser E2E run 22: https://github.com/ali-yousefipour/autoyar/actions/runs/50176489357
 - main Security run 22: https://github.com/ali-yousefipour/autoyar/actions/runs/50176489295
+- PR #8 برای اصلاح ثبت sync مستندات در `5fc0cd481ccc33e4feb9dd6030968750f8a82979` ادغام شد و چهار workflow روی main موفق شدند: CI `50177537811`، Browser E2E `50177537844`، Windows Build `50177537849`، Security `50177537840`.
 - Chromium همراه Playwright معادل Chrome نصب‌شده یا آزمون تعامل ماوس کاربر نیست.
 
 در توسعه، اعتبارسنجی مجدد workflowهای دارای literal و پیش‌نویس recorder با postcondition ناقص شناسایی و اصلاح شدند. پیش‌نویس recorder تا تکمیل شرط، از مسیر اعتبارسنجی و اجرا عبور نمی‌کند.

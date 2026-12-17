@@ -77,6 +77,22 @@ func TestWorkflowValidationRejectsUnsafeOrUnsupportedDefinitions(t *testing.T) {
 	}
 }
 
+func TestWorkflowValidationAcceptsNormalizedSelectAndCheckboxActions(t *testing.T) {
+	raw := []byte(`{"version":2,"name":"controls","tabs":{"page":"https://example.test"},"steps":[{"kind":"select","tab":"page","selector":"#choice","value":{"literal":"north"}},{"kind":"check","tab":"page","selector":"#flag","checked":{"var":"enabled"}},{"kind":"wait","tab":"page","condition":{"selector":"#flag","state":"checkedEquals","value":{"literal":false}}}]}`)
+	if name, err := validateWorkflow(raw); err != nil || name != "controls" {
+		t.Fatalf("validateWorkflow = %q, err=%v", name, err)
+	}
+	for _, raw := range [][]byte{
+		[]byte(`{"version":2,"name":"bad","tabs":{"page":"https://example.test"},"steps":[{"kind":"check","tab":"page","selector":"#flag","checked":{"literal":"true"}}]}`),
+		[]byte(`{"version":2,"name":"bad","tabs":{"page":"https://example.test"},"steps":[{"kind":"wait","tab":"page","condition":{"selector":"#flag","state":"checkedEquals","value":1}}]}`),
+		[]byte(`{"version":2,"name":"bad","tabs":{"page":"https://example.test"},"steps":[{"kind":"select","tab":"page","selector":"#choice","value":{"literal":"north","extra":true}}]}`),
+	} {
+		if _, err := validateWorkflow(raw); err == nil {
+			t.Errorf("accepted malformed workflow: %s", raw)
+		}
+	}
+}
+
 func TestWorkflowStoreDoesNotFollowSymlinks(t *testing.T) {
 	directory := t.TempDir()
 	outside := filepath.Join(t.TempDir(), "outside.json")

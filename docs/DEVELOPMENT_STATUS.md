@@ -6,14 +6,14 @@
 |---|---|---|
 | همسان‌سازی GitHub و آرشیو ۰٫۳٫۰ | VERIFIED | PR #1 ادغام شده؛ history پایه حفظ شد و `v0.4.0` از commit `7eb5148a8812810db6573a79f6f1b484e35e30b2` منتشر شد. |
 | recorder و replay نسخهٔ ۱ | VERIFIED | آزمون worker؛ پنل قبلی و تعریف‌های `workflows` حفظ شده‌اند. اجرای E2E نسخهٔ ۱ در side panel واقعی انجام نشده است. |
-| recorder چندتب نسخهٔ ۲ | VERIFIED | آزمون worker و آزمون Chromium با دو صفحهٔ localhost ساختگی. |
-| اعتبارسنجی workflow v2، حلقه، شرط و سقف اجرا | VERIFIED | ۱۸ آزمون موتور؛ شامل ۱۰۰۰ ردیف ساختگی. |
+| recorder چندتب نسخهٔ ۲ | VERIFIED | آزمون worker و Chromium روی صفحه‌های ساختگی؛ click، fill، select تک‌گزینه‌ای و checkbox را ضبط می‌کند. مقدار/وضعیت واقعی کنترل‌ها ذخیره نمی‌شود و بازپخش متغیرها در E2E انجام شد. keyboard، navigation و چندگزینه‌ای هنوز ضبط نمی‌شوند. |
+| اعتبارسنجی workflow v2، حلقه، شرط و سقف اجرا | VERIFIED | آزمون‌های موتور شامل مقدارهای boolean، actionهای select/check، عدم اجرای mutation با ورودی boolean نامعتبر و سقف ۱۰۰۰ ردیف ساختگی. |
 | انتظار مبتنی بر DOM و توقف در نتیجهٔ مبهم | VERIFIED | آزمون‌های تأخیر، لغو، selector مبهم و جلوگیری از تکرار کلیک. |
 | انتقال PNG/JPEG در صفحات ساختگی | VERIFIED | آزمون DOM و E2E در Chromium Playwright؛ سرور مقصد واقعی آزمایش نشده است. |
 | ورود CSV | PARTIAL | CSV تک‌ستونهٔ ساده؛ Excel/XLSX، تطبیق ستون و اعتبارسنجی دسته‌ای وجود ندارد. |
-| Studio بصری | PARTIAL | Canvas افزونه بلوک‌های مجاز v2 را می‌سازد و ویرایش می‌کند؛ افزودن و جابه‌جایی Drag & Drop، ویرایش شرط/حلقهٔ تودرتو، جابه‌جایی صفحه‌کلیدی، واگرد/ازنو تا ۱۰۰ تغییر و JSON پیشرفته دارد. آزمون Chromium محلی با DataTransfer مصنوعی موفق است. تاریخچه فقط در همان نشست حافظه‌ای است؛ designer بومی Windows، کشیدن واقعی با ماوس Chrome نصب‌شده و بازآرایی بین شاخه‌های تودرتو تأیید نشده‌اند. |
+| Studio بصری | PARTIAL | Canvas افزونه actionهای workflow v2 از جمله select/check و ویرایش مرجع boolean را می‌سازد؛ افزودن و جابه‌جایی Drag & Drop، ویرایش شرط/حلقهٔ تودرتو، جابه‌جایی صفحه‌کلیدی، واگرد/ازنو تا ۱۰۰ تغییر و JSON پیشرفته دارد. آزمون Chromium محلی با DataTransfer مصنوعی موفق است. تاریخچه فقط در همان نشست حافظه‌ای است؛ designer بومی Windows، کشیدن واقعی با ماوس Chrome نصب‌شده و بازآرایی بین شاخه‌های تودرتو تأیید نشده‌اند. |
 | Windows application | PARTIAL | راه‌انداز Go کنسولی اکنون ثبت اختیاری Native Host برای کاربر جاری و کپی executable نسخه‌دار را دارد؛ رابط GUI، DPI، آیکون و workflow designer بومی وجود ندارد. |
-| Native Messaging دوطرفه | PARTIAL | Go host با framing نسخهٔ ۱، request ID، handshake، timeout/reconnect، allowlist و کتابخانهٔ workflow v2 پیاده شده است؛ تغییر در PR #6 با squash به main در c1e566335791b4ea6864c6ee359b304283313b53 ادغام شد. Go test/vet روی Linux و Windows و Windows x64 build موفق‌اند. ثبت Registry و اتصال Chrome نصب‌شده هنوز آزمون عملی نشده‌اند؛ کلید عمومی ثابت extension عرضه نشده است. |
+| Native Messaging دوطرفه | PARTIAL | Go host با framing نسخهٔ ۱، request ID، handshake، timeout/reconnect، allowlist و کتابخانهٔ workflow v2 پیاده شده است؛ تغییر در PR #6 با squash به main در c1e566335791b4ea6864c6ee359b304283313b53 ادغام شد. این شاخه اعتبارسنجی schema سمت Host را برای select/check و literalهای نرمال‌شده گسترش می‌دهد؛ Go محلی نصب نیست و آزمون همین تغییر منتظر CI است. ثبت Registry و اتصال Chrome نصب‌شده هنوز آزمون عملی نشده‌اند؛ کلید عمومی ثابت extension عرضه نشده است. |
 | صف durable و resume | PARTIAL | یک journal محلی و وضعیت intent/confirmed/uncertain؛ صف SQLite، checkpoint بازیابی‌پذیر و resume خودکار وجود ندارد. |
 | scheduler | NOT_IMPLEMENTED | زمان‌بندی خودکار یا Windows Task Scheduler تنظیم نشده است. |
 | فایل‌ها | PARTIAL | تصویر same-origin با MIME/امضای فایل و سقف حجم؛ مسیر مجاز عمومی، SHA-256 فایل ورودی، cleanup خودکار و Excel وجود ندارد. |
@@ -23,7 +23,7 @@
 | آزمون مرورگر | VERIFIED / BLOCKED | E2E افزونه روی Chromium همراه Playwright موفق؛ اجرای Service Worker در Chrome نصب‌شده در این محیط شروع نشد. |
 | کامپایل Windows x64 | VERIFIED (CI) | Windows Build PR #6 موفق: Go 1.27.5، Go tests/vet، ساخت x64، استخراج Setup و Portable و تطبیق SHA256 شانزده فایل extension. خروجی unsigned است؛ Go روی این ماشین نصب نیست. این خروجی پیش از Canvas است. |
 | امضای دیجیتال | BLOCKED | EXEهای ۰٫۴٫۰ در CI unsigned ساخته شدند؛ گواهی و کلید معتبر Authenticode ارائه نشده است. |
-| CI و Release | VERIFIED | چهار workflow PR #6 و prerelease v0.4.0 موفق‌اند. Canvas در PR #7 با commit 5fbdf562cea981021daf7b5818b0149f2e04e9c0 به main ادغام شد؛ هر چهار workflow روی PR و push main سبز شدند. tag/release v0.4.0 بازنویسی نشده و Canvas را ندارد. |
+| CI و Release | VERIFIED / PARTIAL | چهار workflow PR #6 و prerelease v0.4.0 موفق‌اند. Canvas در PR #7 و اصلاح sync در PR #8 ادغام شدند؛ هر چهار workflow روی main در commit `5fc0cd481ccc33e4feb9dd6030968750f8a82979` موفق‌اند. آزمون CI قابلیت select/check هنوز برای PR جاری لازم است. tag/release v0.4.0 بازنویسی نشده و این تغییرهای بعدی را ندارد. |
 | مستندات و ممیزی secret | VERIFIED | وضعیت مستند و الگوهای کلید/token/کد ملی روی checkout بررسی شدند؛ matchی پیدا نشد. |
 
 ## مواردی که نباید عملیاتی معرفی شوند

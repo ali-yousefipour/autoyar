@@ -3,10 +3,10 @@ import {validateWorkflow,runWorkflow,originOf,pattern} from './runner-v2.mjs';
 const $=id=>document.getElementById(id);
 let prepared=null,controller=null,library=[];
 let undoStack=[],redoStack=[],lastValidSnapshot='',jsonFocusBaseline='',jsonFocusRecorded=false;
-const kinds=['wait','assert','fill','click','extract','extractList','foreach','if','captureImage','uploadImage','saveImage'];
-const kindNames={wait:'انتظار شرطی',assert:'بررسی شرط',fill:'پرکردن فیلد',click:'کلیک با تأیید نتیجه',extract:'استخراج مقدار',extractList:'استخراج فهرست',foreach:'تکرار برای هر مورد',if:'شرط متغیر',captureImage:'دریافت تصویر',uploadImage:'بارگذاری تصویر',saveImage:'ذخیرهٔ تصویر'};
-const conditionStates=['visible','enabled','hidden','textEquals','valueEquals','imageReady','imageMissing'];
-const stateNames={visible:'قابل مشاهده',enabled:'فعال',hidden:'پنهان',textEquals:'متن برابر است با',valueEquals:'مقدار برابر است با',imageReady:'تصویر آماده است',imageMissing:'تصویر موجود نیست'};
+const kinds=['wait','assert','fill','select','check','click','extract','extractList','foreach','if','captureImage','uploadImage','saveImage'];
+const kindNames={wait:'انتظار شرطی',assert:'بررسی شرط',fill:'پرکردن فیلد',select:'انتخاب گزینه',check:'تغییر وضعیت چک‌باکس',click:'کلیک با تأیید نتیجه',extract:'استخراج مقدار',extractList:'استخراج فهرست',foreach:'تکرار برای هر مورد',if:'شرط متغیر',captureImage:'دریافت تصویر',uploadImage:'بارگذاری تصویر',saveImage:'ذخیرهٔ تصویر'};
+const conditionStates=['visible','enabled','hidden','textEquals','valueEquals','checkedEquals','imageReady','imageMissing'];
+const stateNames={visible:'قابل مشاهده',enabled:'فعال',hidden:'پنهان',textEquals:'متن برابر است با',valueEquals:'مقدار برابر است با',checkedEquals:'وضعیت چک‌باکس برابر است با',imageReady:'تصویر آماده است',imageMissing:'تصویر موجود نیست'};
 const example={version:2,name:'فرایند جدید',tabs:{page:'https://example.test'},steps:[{kind:'wait',tab:'page',condition:{selector:'body',state:'visible'}}]};
 const clone=value=>JSON.parse(JSON.stringify(value));
 const setStatus=x=>$('status').textContent=x;
@@ -60,6 +60,8 @@ function defaultStep(kind,w){
   const tab=Object.keys(w.tabs)[0],base={kind,tab,timeout:60000};
   if(kind==='wait'||kind==='assert')return {...base,condition:{selector:'body',state:'visible'}};
   if(kind==='fill')return {...base,selector:'#field',value:{var:'value'}};
+  if(kind==='select')return {...base,selector:'#choice',value:{var:'value'}};
+  if(kind==='check')return {...base,selector:'#checked',checked:{var:'enabled'}};
   if(kind==='click')return {...base,selector:'#button',post:{selector:'#status',state:'visible'}};
   if(kind==='extract'||kind==='extractList')return {...base,selector:'#result',into:'result',field:'text'};
   if(kind==='captureImage')return {...base,selector:'img',into:'picture'};
@@ -80,22 +82,25 @@ function selectControl(parent,label,value,options,onChange){
   const select=document.createElement('select');for(const [key,title] of options)select.append(new Option(title,key));select.value=value;
   select.addEventListener('change',()=>onChange(select.value));wrap.append(select);parent.append(wrap);return select;
 }
-function referenceEditor(parent,label,path,value){
+function referenceEditor(parent,label,path,value,{boolean=false}={}){
   const ref=value&&typeof value==='object'&&Object.hasOwn(value,'var')?{type:'variable',text:value.var}:{type:'literal',text:value?.literal??''};
   const row=document.createElement('div');row.className='canvas-reference';
   const mode=document.createElement('select');mode.setAttribute('aria-label',label+' نوع مقدار');mode.append(new Option('مقدار ثابت','literal'),new Option('متغیر ورودی','variable'));mode.value=ref.type;
   const input=document.createElement('input');input.type='text';input.dir='ltr';input.value=String(ref.text);input.setAttribute('aria-label',label);
-  const save=()=>commitWorkflow(w=>setAt(w,path,mode.value==='variable'?{var:input.value}:{literal:input.value}));
-  mode.addEventListener('change',()=>{if(mode.value==='variable'&&!input.value)input.value='value';save();});
-  input.addEventListener('change',save);
-  row.append(mode,input);const wrap=document.createElement('label');wrap.className='canvas-field';wrap.append(document.createTextNode(label),row);parent.append(wrap);
+  const boolValue=document.createElement('select');boolValue.setAttribute('aria-label',label);boolValue.append(new Option('درست','true'),new Option('نادرست','false'));boolValue.value=ref.text===true?'true':'false';
+  const save=()=>commitWorkflow(w=>setAt(w,path,mode.value==='variable'?{var:input.value}:{literal:boolean?boolValue.value==='true':input.value}));
+  const sync=()=>{input.hidden=boolean&&mode.value!=='variable';boolValue.hidden=!boolean||mode.value!=='literal';};
+  mode.addEventListener('change',()=>{if(mode.value==='variable'&&!input.value)input.value='value';sync();save();});
+  input.addEventListener('change',save);boolValue.addEventListener('change',save);
+  row.append(mode);if(boolean)row.append(input,boolValue);else row.append(input);const wrap=document.createElement('label');wrap.className='canvas-field';wrap.append(document.createTextNode(label),row);parent.append(wrap);sync();
 }
 function conditionEditor(parent,stepPath,key,title){
   const conditionPath=stepPath.concat(key),condition=getAt(editorWorkflow(),conditionPath),box=document.createElement('fieldset'),legend=document.createElement('legend');
   legend.textContent=title;box.className='canvas-condition';box.append(legend);
   textControl(box,'انتخابگر',condition.selector,value=>commitWorkflow(w=>setAt(w,conditionPath.concat('selector'),value)),{dir:'ltr'});
-  selectControl(box,'شرط',condition.state,conditionStates.map(x=>[x,stateNames[x]]),value=>commitWorkflow(w=>{const c=getAt(w,conditionPath);c.state=value;if(['textEquals','valueEquals'].includes(value)&&!Object.hasOwn(c,'value'))c.value={literal:''};}));
+  selectControl(box,'شرط',condition.state,conditionStates.map(x=>[x,stateNames[x]]),value=>commitWorkflow(w=>{const c=getAt(w,conditionPath);c.state=value;if(value==='checkedEquals')c.value={literal:false};else if(['textEquals','valueEquals'].includes(value))c.value={literal:''};}));
   if(['textEquals','valueEquals'].includes(condition.state))referenceEditor(box,'مقدار مورد انتظار',conditionPath.concat('value'),condition.value);
+  if(condition.state==='checkedEquals')referenceEditor(box,'وضعیت مورد انتظار',conditionPath.concat('value'),condition.value,{boolean:true});
   parent.append(box);
 }
 function renderFields(card,step,stepPath){
@@ -111,6 +116,13 @@ function renderFields(card,step,stepPath){
     referenceEditor(fields,'مقدار ورودی',stepPath.concat('value'),step.value);
     if(step.post)conditionEditor(fields,stepPath,'post','شرط نتیجه (اختیاری)');
     else{const add=document.createElement('button');add.type='button';add.className='small-action';add.textContent='افزودن شرط نتیجه';add.addEventListener('click',()=>commitWorkflow(w=>{getAt(w,stepPath).post={selector:step.selector,state:'valueEquals',value:clone(step.value)};}));fields.append(add);}
+  }
+  if(step.kind==='select'||step.kind==='check'){
+    textControl(fields,step.kind==='select'?'انتخابگر فهرست':'انتخابگر چک‌باکس',step.selector,value=>commitWorkflow(w=>setAt(w,stepPath.concat('selector'),value)),{dir:'ltr'});
+    if(step.kind==='select')referenceEditor(fields,'گزینهٔ مورد انتظار',stepPath.concat('value'),step.value);
+    else referenceEditor(fields,'وضعیت مورد انتظار',stepPath.concat('checked'),step.checked,{boolean:true});
+    if(step.post)conditionEditor(fields,stepPath,'post','شرط نتیجه (اختیاری)');
+    else{const add=document.createElement('button');add.type='button';add.className='small-action';add.textContent='افزودن شرط نتیجه';add.addEventListener('click',()=>commitWorkflow(w=>{const current=getAt(w,stepPath);current.post={selector:current.selector,state:step.kind==='select'?'valueEquals':'checkedEquals',value:clone(step.kind==='select'?current.value:current.checked)};}));fields.append(add);}
   }
   if(step.kind==='click'||step.kind==='uploadImage'){
     textControl(fields,'انتخابگر',step.selector,value=>commitWorkflow(w=>setAt(w,stepPath.concat('selector'),value)),{dir:'ltr'});
