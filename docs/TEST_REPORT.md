@@ -14,6 +14,8 @@
 - Artifact Windows آزمایشی run `50181896816`: ۵٬۱۲۴٬۳۲۴ بایت، digest `sha256:2ac4378ed4115aa267af9b3138e4a6fc1a77fbdc2fe0428dca65f26c485ab0f8`، انقضا ۲۰۲۶-۱۲-۳۱. این artifact release نیست.
 - PR #9 در `f9951d01e62a26db59e60a2dca25338809556bb8` ادغام شد و main محلی با origin/main همگام است. چهار workflow روی push به commit ادغام موفق شدند: CI `50182863286`، Browser E2E `50182863322`، Windows Build `50182863396`، Security `50182863385`.
 - Artifact Windows main run `50182863396`: ۵٬۱۲۴٬۹۹۳ بایت، digest `sha256:85754e1d2455e580735d5bf36f87a1bb83216cac4f8e9e3b1430081ec6dff1c2`، انقضا ۲۰۲۶-۱۲-۳۱. این artifact release نیست.
+- PR #10 برای ثبت شواهد با `669ebf6f96f0f57a876df05b7fedd0a296eb81ed` ادغام شد؛ چهار workflow روی main موفق شدند: CI `50183678078`، Browser E2E `50183678145`، Windows Build `50183678118`، Security `50183678069`.
+- Artifact Windows main run `50183678118`: ۵٬۱۲۵٬۳۲۳ بایت، digest `sha256:3d347a44df9082368b0c1679c43b3d0055b3c15225839047be897758d5537240`، انقضا ۲۰۲۶-۱۲-۳۱. این artifact release نیست.
 - آزمون Chromium Playwright، Chrome نصب‌شده و تعامل واقعی ماوس را اثبات نمی‌کند.
 
 ## سابقهٔ Canvas و ادغام قبلی

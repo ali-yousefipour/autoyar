@@ -17,7 +17,7 @@ import (
 	"github.com/ali-yousefipour/autoyar/desktop/nativehost"
 )
 
-const version = "0.4.0"
+const version = "0.5.0"
 const extensionFolder = "extension-0.3.0"
 
 // Keep this unpacked location stable during the v0.3 to v0.4 upgrade so the
