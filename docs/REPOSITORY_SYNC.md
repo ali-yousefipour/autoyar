@@ -25,8 +25,9 @@
 
 `AutoYar-0.3.0-Source.zip` فاقد تاریخچهٔ Git بود و شامل موتور workflow نسخهٔ ۲، ضبط چندتب، fixtureهای ساختگی، آزمون‌ها و راه‌انداز کنسولی Go بود. پوشه‌های `extension/` و `desktop/extension/` در آن آرشیو byte-for-byte یکسان بودند. فایل‌های معتبر به شاخهٔ Integration افزوده شدند؛ پنل v1 مخزن GitHub حفظ و هر دو مسیر ضبط در worker ادغام شدند.
 
-## وضعیت Integration
+## وضعیت پس از Integration
 
-شاخهٔ کاری `integration/autoyar-repository-sync` از baseline بالا ساخته شد. آخرین آزمون محلی ثبت‌شده در `docs/TEST_REPORT.md` است. Push، Pull Request، merge، tag و Release پس از کنترل نهایی ثبت می‌شوند؛ تا آن زمان این گزارش به معنی همسانی نهایی Remote نیست.
-
-برای ادامه، پیش از push دوباره `git fetch --all --tags` کنید؛ اختلاف تازهٔ `origin/main` باید بدون حذف تغییر سایر توسعه‌دهندگان ادغام شود.
+- شاخهٔ `integration/autoyar-repository-sync` با head `ea3c92f4a8aed46a6077d29915e9de921b57bba7` push شد. [PR #1](https://github.com/ali-yousefipour/autoyar/pull/1) پس از موفقیت چهار workflow در commit squash `06cdc124be34b0dc193a3a1542d08f6114768761` ادغام شد.
+- پس از fetch، شاخهٔ محلی `main` با `origin/main` برابر و working tree clean بود. شاخهٔ baseline نگهداری شده است؛ شاخه‌های کاری حذف نشدند.
+- Windows Build، Chromium E2E، CI و Security/CodeQL موفق‌اند. گزارش‌ها و artifact run در `docs/TEST_REPORT.md` لینک شده‌اند.
+- در زمان آخرین بازبینی این سند، tag و GitHub Release هنوز ساخته نشده‌اند؛ sync پس از انتشار نیز باید دوباره کنترل شود.

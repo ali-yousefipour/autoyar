@@ -4,7 +4,7 @@
 
 | قابلیت | وضعیت | شواهد / محدودیت |
 |---|---|---|
-| همسان‌سازی پایهٔ GitHub و آرشیو ۰٫۳٫۰ | PARTIAL | آرشیو در شاخهٔ `integration/autoyar-repository-sync` ادغام محلی شده؛ PR، merge و sync نهایی هنوز باید ثبت شود. |
+| همسان‌سازی GitHub و آرشیو ۰٫۳٫۰ | VERIFIED | PR #1 ادغام شده؛ `main` محلی پس از fast-forward با `origin/main` برابر و clean بود. انتشار نسخه هنوز جداگانه pending است. |
 | recorder و replay نسخهٔ ۱ | VERIFIED | آزمون worker؛ پنل قبلی و تعریف‌های `workflows` حفظ شده‌اند. اجرای E2E نسخهٔ ۱ در side panel واقعی انجام نشده است. |
 | recorder چندتب نسخهٔ ۲ | VERIFIED | آزمون worker و آزمون Chromium با دو صفحهٔ localhost ساختگی. |
 | اعتبارسنجی workflow v2، حلقه، شرط و سقف اجرا | VERIFIED | ۱۷ آزمون موتور؛ شامل ۱۰۰۰ ردیف ساختگی. |
@@ -21,9 +21,9 @@
 | نصب Chrome | PARTIAL | Load unpacked دستی؛ Chrome Web Store، CRX و سیاست سازمانی آماده نیستند. |
 | بستهٔ سازمانی | PARTIAL | Windows workflow آرشیو ارزیابی شامل extension و راهنما می‌سازد؛ CRX امضاشده، ID ثابت و نصب اجباری ارائه نمی‌شود. |
 | آزمون مرورگر | VERIFIED / BLOCKED | E2E افزونه روی Chromium همراه Playwright موفق؛ اجرای Service Worker در Chrome نصب‌شده در این محیط شروع نشد. |
-| کامپایل Windows x64 | BLOCKED (local) | Go در PATH نبود و دریافت مستقیم آرشیو Go از CDN پاسخ 404 داد؛ ساخت Windows CI باید نتیجهٔ جداگانه بدهد. |
+| کامپایل Windows x64 | VERIFIED (CI) | Windows Build run #7 موفق: Go 1.27.5، `go vet`، ساخت x64، استخراج Setup و Portable و تطبیق SHA256 پانزده فایل extension. خروجی unsigned است. Go روی این ماشین نصب نیست. |
 | امضای دیجیتال | BLOCKED | Setup محلی ۰٫۳٫۰ `NotSigned` است؛ گواهی و کلید معتبر ارائه نشده‌اند. |
-| CI و Release | PARTIAL | CI اولیهٔ مخزن موفق بود؛ workflowهای Windows، E2E، security و release باید به شاخه اضافه و اجرا شوند. |
+| CI و Release | PARTIAL | چهار workflow شامل CI، Chromium E2E، Security/CodeQL و Windows Build روی head ادغام‌شده موفق‌اند. انتشار tag `v0.4.0` و Release هنوز باید اجرا و بررسی شود. |
 | مستندات و ممیزی secret | VERIFIED | وضعیت مستند و الگوهای کلید/token/کد ملی روی checkout بررسی شدند؛ matchی پیدا نشد. |
 
 ## مواردی که نباید عملیاتی معرفی شوند
@@ -32,4 +32,4 @@
 - یک آزمون ۱۰۰۰ ردیفی شبیه‌سازی‌شده، آزمون بار در سامانه یا ۱۰۰۰ عملیات واقعی نیست.
 - موفقیت در Chromium Playwright معادل Chrome نصب‌شده یا خطیار production نیست.
 - راه‌انداز Go قدیمی، نصب‌کنندهٔ GUI، Native Host یا ارتباط زندهٔ Desktop-Chrome نیست.
-- Stage 19–21 تا زمانی که PR، Actions، tag و Release قابل دریافت تأیید نشده‌اند، کامل نیستند.
+- Stage 19–21: PR #1 و Actions تأیید شده‌اند؛ tag و Release قابل دریافت هنوز تأیید نشده‌اند.
