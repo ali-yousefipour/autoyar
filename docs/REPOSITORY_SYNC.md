@@ -1,0 +1,32 @@
+# گزارش همسان‌سازی مخازن
+
+## وضعیت آغاز کار — ۲۰۲۶-۱۲-۱۷
+
+- Workspace `F:\autoyar` خالی بود؛ فایل tracked یا تغییر محلی برای بازنویسی وجود نداشت.
+- مخزن عمومی `ali-yousefipour/autoyar` روی `main` بود. HEAD اولیه: `bff4a40396158c92061332764d5ce52a8e17172d`؛ تاریخچه دو commit داشت.
+- شاخهٔ Remote دیگری، tag یا Release پیدا نشد. PR باز یا بسته‌شده پیدا نشد.
+- CI اولیه (`Extension CI`, run `50043287107`) موفق بود و Artifact `autoyar-extension` با اندازهٔ ۷٬۵۲۰ بایت و digest `sha256:a9a829bb2dca2e7df1ee477f128da3b4edb9f64eb2ace36050679aad686a37c1` داشت.
+- GitHub App اجازهٔ خواندن اطلاعات مخزن و push را گزارش کرد؛ GitHub API برای branch protection پاسخ 403 داد، بنابراین وضعیت branch protection از این اتصال قابل تأیید نبود.
+- در `C:\Users\Administrator\.codex\worktrees` و پوشه‌های بررسی‌شدهٔ `F:\GitHub` مخزن AutoYar دیگری پیدا نشد. `F:\GitHub` فقط checkoutهای khatyar و sodoryar داشت.
+- checkout کلون‌شده روی `main` دقیقاً با `origin/main` برابر و clean بود؛ stash یا tag محلی نداشت. شاخهٔ نگهدارندهٔ baseline با نام `backup/autoyar-main-baseline-2026-12-17` ساخته شد.
+
+## بسته‌های محلی پیدا‌شده
+
+فایل‌های زیر فقط خوانده و هش شده‌اند؛ نسخه‌های اصلی در Downloads دست‌نخورده مانده‌اند:
+
+| فایل | اندازه | SHA-256 |
+|---|---:|---|
+| `AutoYar-0.2.0-Chrome.zip` | 14,855 | `D0E55E1B2217CFBA1C8C2A58AC7BC70B549DF1C629A874B17AD3D89170A9B7A9` |
+| `AutoYar-0.3.0-Chrome.zip` | 16,776 | `8FA904B6BC6ABAE864A3E158BA38582D3ADBE788B29591263942072352C96922` |
+| `AutoYar-0.3.0-Source.zip` | 53,189 | `12B4E4AC9449AE9F4F21CBC306F61690861FF4ABBB4AFF971C6FA285708F8709` |
+| `autoyar-extension.zip` | 7,520 | `A9A829BB2DCA2E7DF1EE477F128DA3B4EDB9F64EB2ACE36050679AAD686A37C1` |
+| `autoyar-stage02.zip` | 14,855 | `977FD3AA4F2F08DDFC07FF5DEA4B609AF31CC119765765A192B987BB6529C6BA` |
+| `AutoYar-Setup-0.3.0.exe` | 1,991,680 | `840BE6C5E0F8F84DF7C318B888290F9F71FCB630D81920F8566B5B62269AEC86` |
+
+`AutoYar-0.3.0-Source.zip` فاقد تاریخچهٔ Git بود و شامل موتور workflow نسخهٔ ۲، ضبط چندتب، fixtureهای ساختگی، آزمون‌ها و راه‌انداز کنسولی Go بود. پوشه‌های `extension/` و `desktop/extension/` در آن آرشیو byte-for-byte یکسان بودند. فایل‌های معتبر به شاخهٔ Integration افزوده شدند؛ پنل v1 مخزن GitHub حفظ و هر دو مسیر ضبط در worker ادغام شدند.
+
+## وضعیت Integration
+
+شاخهٔ کاری `integration/autoyar-repository-sync` از baseline بالا ساخته شد. آخرین آزمون محلی ثبت‌شده در `docs/TEST_REPORT.md` است. Push، Pull Request، merge، tag و Release پس از کنترل نهایی ثبت می‌شوند؛ تا آن زمان این گزارش به معنی همسانی نهایی Remote نیست.
+
+برای ادامه، پیش از push دوباره `git fetch --all --tags` کنید؛ اختلاف تازهٔ `origin/main` باید بدون حذف تغییر سایر توسعه‌دهندگان ادغام شود.

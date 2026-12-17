@@ -1,0 +1,8 @@
+<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>اتوماسیون‌یار</title><link rel="stylesheet" href="panel.css"></head><body>
+<h1>اتوماسیون‌یار <small>۰٫۴٫۰ · سازگاری v1</small></h1>
+<p>ضبط محلی و بازپخش تک‌دامنه. فقط داده آزمایشی.</p>
+<p><a href="studio.html">بازگشت به استودیو نسخهٔ ۲</a></p>
+<section><h2>ضبط فرایند</h2><label>نام <input id="name" maxlength="100" value="فرایند جدید"></label><div class="row"><button id="record">شروع ضبط</button><button id="save">توقف و ذخیره</button></div></section>
+<section><h2>اجرای فرایند</h2><label>فرایند <select id="workflows"></select></label><label>مهلت هر مرحله (ثانیه) <input id="timeout" type="number" min="1" max="120" value="60"></label><div id="vars"></div><div class="row"><button id="run">اجرا</button><button id="stop">توقف</button></div><button id="remove" class="secondary">حذف فرایند انتخابی</button></section>
+<section><h2>وضعیت</h2><pre id="status" role="status" aria-live="polite">آماده</pre></section>
+<script type="module" src="panel.mjs"></script></body></html>

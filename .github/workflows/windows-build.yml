@@ -1,0 +1,34 @@
+name: Windows Build
+
+on:
+  push:
+    branches: [main, 'integration/**']
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-x64:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: desktop/go.mod
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+      - name: Run unit tests
+        run: node --test tests/*.test.mjs
+      - name: Build and smoke-test Windows x64 packages
+        shell: pwsh
+        run: ./scripts/build-windows.ps1
+      - uses: actions/upload-artifact@v7
+        with:
+          name: autoyar-windows-x64
+          path: dist/*
+          if-no-files-found: error
+          retention-days: 14

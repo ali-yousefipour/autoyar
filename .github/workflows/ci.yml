@@ -1,28 +1,40 @@
-name: Extension CI
+name: CI
+
 on:
   push:
+    branches: [main, 'integration/**']
   pull_request:
+    branches: [main]
+
 permissions:
   contents: read
+
 jobs:
-  test:
+  extension-tests:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v7
         with:
           node-version: '22'
-      - run: node --test tests/*.test.mjs
-      - run: |
-          node --check extension/content.js
-          node --check extension/worker.mjs
-          node --check extension/panel.mjs
+      - name: Run unit tests
+        run: node --test tests/*.test.mjs
+      - name: Check JavaScript and JSON
+        shell: bash
+        run: |
+          for file in extension/*.js extension/*.mjs scripts/*.mjs tests/*.mjs; do node --check "$file"; done
           node -e "JSON.parse(require('fs').readFileSync('extension/manifest.json'))"
-      - run: |
+          node -e "for (const f of ['fixtures/workflow.json','fixtures/photo-workflow.json']) JSON.parse(require('fs').readFileSync(f))"
+      - name: Scan tracked source for common credential formats
+        run: node scripts/secret-scan.mjs
+      - name: Build extension artifact
+        run: |
           mkdir -p dist
-          (cd extension && zip -qr ../dist/autoyar-extension.zip .)
-          sha256sum dist/autoyar-extension.zip > dist/SHA256SUMS
-      - uses: actions/upload-artifact@v4
+          (cd extension && zip -qr ../dist/AutoYar-0.4.0-Chrome.zip .)
+          sha256sum dist/AutoYar-0.4.0-Chrome.zip > dist/SHA256SUMS.txt
+      - uses: actions/upload-artifact@v7
         with:
-          name: autoyar-extension
-          path: dist/
+          name: autoyar-extension-ci
+          path: dist/*
+          if-no-files-found: error
+          retention-days: 14

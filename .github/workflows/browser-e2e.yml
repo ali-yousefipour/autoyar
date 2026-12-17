@@ -1,0 +1,24 @@
+name: Browser E2E
+
+on:
+  push:
+    branches: [main, 'integration/**']
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  chromium:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - name: Install Playwright
+        run: python3 -m pip install --disable-pip-version-check playwright==1.56.1
+      - name: Install Chromium
+        run: python3 -m playwright install --with-deps chromium
+      - name: Run DOM adapter scenarios
+        run: python3 tests/dom_test.py
+      - name: Run extension and recorder E2E
+        run: python3 tests/browser_test.py

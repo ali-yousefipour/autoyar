@@ -1,0 +1,69 @@
+// AutoYar stage 02: declarative workflow interpreter, no eval or remote code.
+const NAME=/^[A-Za-z][A-Za-z0-9_]{0,63}$/;
+const forbidden=new Set(['__proto__','prototype','constructor']);
+const name=x=>{if(typeof x!=='string'||!NAME.test(x)||forbidden.has(x))throw Error('Invalid variable or tab alias');return x;};
+const obj=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
+const own=(o,k)=>Object.hasOwn(o,k);
+export function originOf(url){const u=new URL(url);if(!['https:','http:'].includes(u.protocol)||u.username||u.password)throw Error('Invalid origin');return u.origin;}
+export function pattern(origin){const u=new URL(originOf(origin));return `${u.protocol}//${u.hostname}/*`;}
+function exactOrigin(x){if(originOf(x)!==x)throw Error('Use exact origin (no path)');return x;}
+function string(x,max=2048){if(typeof x!=='string'||!x.length||x.length>max)throw Error('Invalid string');return x;}
+function timeout(x=60000){if(!Number.isInteger(x)||x<250||x>180000)throw Error('Invalid timeout');return x;}
+function scalar(x){if(x===null||typeof x==='boolean'||(typeof x==='number'&&Number.isFinite(x))||(typeof x==='string'&&x.length<=16384))return x;throw Error('Expected scalar');}
+function ref(x){if(obj(x)&&own(x,'var'))return {var:name(x.var)};return {literal:scalar(x)};}
+function condition(c){if(!obj(c))throw Error('Condition required');const selector=string(c.selector);if(!['visible','enabled','hidden','textEquals','valueEquals','imageReady','imageMissing'].includes(c.state))throw Error('Unknown DOM condition');return {selector,state:c.state,...(['textEquals','valueEquals'].includes(c.state)?{value:ref(c.value)}:{})};}
+export function validateWorkflow(w){
+  if(!obj(w)||w.version!==2||!obj(w.tabs)||!Array.isArray(w.steps)||!w.steps.length)throw Error('Workflow version 2 required');
+  const tabs=Object.create(null);for(const [k,v] of Object.entries(w.tabs)){tabs[name(k)]=exactOrigin(v);}if(!Object.keys(tabs).length||Object.keys(tabs).length>10)throw Error('1–10 tabs required');
+  let count=0;
+  function steps(xs,depth){if(!Array.isArray(xs)||depth>8)throw Error('Invalid nesting');return xs.map(s=>{
+    if(!obj(s)||++count>500)throw Error('Workflow exceeds step limit');
+    if(s.kind==='foreach')return {kind:s.kind,source:name(s.source),item:name(s.item),steps:steps(s.steps,depth+1)};
+    if(s.kind==='if')return {kind:s.kind,left:name(s.left),equals:ref(s.equals),then:steps(s.then,depth+1),else:steps(s.else??[],depth+1)};
+    if(!['wait','extract','extractList','fill','click','assert','captureImage','uploadImage','saveImage'].includes(s.kind)||!own(tabs,name(s.tab)))throw Error('Unknown action or tab');
+    const base={kind:s.kind,tab:s.tab,timeout:timeout(s.timeout)};
+    if(['wait','assert'].includes(s.kind))return {...base,condition:condition(s.condition)};
+    if(s.kind==='extractList')return {...base,selector:string(s.selector),into:name(s.into),field:s.field==='value'?'value':'text'};
+    if(s.kind==='captureImage')return {...base,selector:string(s.selector),into:name(s.into)};
+    if(s.kind==='saveImage')return {...base,file:name(s.file)};
+    if(s.kind==='uploadImage'){if(!s.post)throw Error('Upload requires explicit postcondition');return {...base,selector:string(s.selector),file:name(s.file),post:condition(s.post)};}
+    if(s.kind==='extract')return {...base,selector:string(s.selector),into:name(s.into),field:s.field==='value'?'value':'text'};
+    if(s.kind==='fill')return {...base,selector:string(s.selector),value:ref(s.value),...(s.post?{post:condition(s.post)}:{})};
+    if(!s.post)throw Error('Click requires an explicit postcondition');
+    return {...base,selector:string(s.selector),post:condition(s.post)};
+  });}
+  return {version:2,name:string(w.name,100),tabs,steps:steps(w.steps,0)};
+}
+function read(scope,k){if(!own(scope,k))throw Error(`Missing variable: ${k}`);return scope[k];}
+function resolve(scope,r){return own(r,'var')?scalar(read(scope,r.var)):r.literal;}
+function resolveCondition(scope,c){return {...c,...(c.value?{value:String(resolve(scope,c.value)??'')}:{})};}
+export class UncertainError extends Error{constructor(path,cause){super(`Action ${path} uncertain; inspect before restarting: ${cause.message}`);this.name='UncertainError';}}
+export async function runWorkflow(raw,{inputs={},adapter,journal=async()=>{},signal,onProgress=()=>{},maxOperations=10000}={}){
+  const workflow=validateWorkflow(raw);if(!obj(inputs)||!adapter||typeof adapter.execute!=='function')throw Error('Missing inputs or adapter');
+  const scope=Object.create(null), files=new Map();
+  for(const [k,v] of Object.entries(inputs)){name(k);scope[k]=Array.isArray(v)?v.map(scalar):scalar(v);}
+  let operations=0;const abort=()=>{if(signal?.aborted)throw new DOMException('Stopped','AbortError');};
+  async function execute(xs,env,prefix){for(let i=0;i<xs.length;i++){
+    abort();const s=xs[i],path=`${prefix}${i+1}`;if(++operations>maxOperations)throw Error('Operation budget exceeded');onProgress({path,kind:s.kind,operations});
+    if(s.kind==='if'){const branch=read(env,s.left)===resolve(env,s.equals);await execute(branch?s.then:s.else,env,`${path}.${branch?'t':'f'}.`);continue;}
+    if(s.kind==='foreach'){const items=read(env,s.source);if(!Array.isArray(items)||items.length>5000)throw Error('Loop requires array, max 5000 items');for(let j=0;j<items.length;j++){abort();if(++operations>maxOperations)throw Error('Operation budget exceeded');files.clear();const child=Object.assign(Object.create(null),env,{[s.item]:items[j]});await execute(s.steps,child,`${path}.${j+1}.`);}continue;}
+    const target={alias:s.tab,origin:workflow.tabs[s.tab]};
+    const command={kind:s.kind,timeout:s.timeout,...(s.selector?{selector:s.selector}:{}),...(s.field?{field:s.field}:{}),...(s.condition?{condition:resolveCondition(env,s.condition)}:{}),...(s.value?{value:String(resolve(env,s.value)??'')}:{})};
+    if(['wait','assert','extract','extractList','captureImage'].includes(s.kind)){
+      const r=await adapter.execute(target,{...command,kind:s.kind==='assert'?'probe':s.kind},signal);abort();
+      if(s.kind==='assert'&&!r.matched)throw Error('Assertion failed');
+      if(s.kind==='extract')env[s.into]=scalar(r.value);
+      if(s.kind==='extractList'){if(!Array.isArray(r.value)||r.value.length>5000)throw Error('Invalid list');env[s.into]=r.value.map(scalar);}
+      if(s.kind==='captureImage'){if(!r.file||!['image/jpeg','image/png'].includes(r.file.mime)||typeof r.file.base64!=='string'||r.file.base64.length>7000000)throw Error('Invalid image');files.set(s.into,r.file);}
+      continue;}
+    if(s.kind==='saveImage'||s.kind==='uploadImage'){if(!files.has(s.file))throw Error('Missing image');command.file=files.get(s.file);}
+    if(s.kind==='saveImage'){abort();await journal({path,kind:s.kind,phase:'intent'});try{await adapter.execute(target,command,signal);abort();await journal({path,kind:s.kind,phase:'confirmed'});}catch(e){await journal({path,kind:s.kind,phase:'uncertain'});throw new UncertainError(path,e);}continue;}
+    const post=s.post?resolveCondition(env,s.post):s.kind==='fill'?{selector:s.selector,state:'valueEquals',value:command.value}:null;
+    // Never click if the expected result is already present: stale success indicators are unsafe.
+    if(['click','uploadImage'].includes(s.kind)&&(await adapter.execute(target,{kind:'probe',condition:post,timeout:s.timeout},signal)).matched)throw Error('Postcondition already true before click');
+    abort();await journal({path,kind:s.kind,phase:'intent'});
+    try{await adapter.execute(target,command,signal);abort();await adapter.execute(target,{kind:'wait',condition:post,timeout:s.timeout},signal);abort();await journal({path,kind:s.kind,phase:'confirmed'});}
+    catch(e){await journal({path,kind:s.kind,phase:'uncertain'});throw new UncertainError(path,e);}
+  }}
+  await execute(workflow.steps,scope,'');return {operations};
+}
