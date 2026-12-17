@@ -30,4 +30,6 @@
 - شاخهٔ `integration/autoyar-repository-sync` با head `ea3c92f4a8aed46a6077d29915e9de921b57bba7` push شد. [PR #1](https://github.com/ali-yousefipour/autoyar/pull/1) پس از موفقیت چهار workflow در commit squash `06cdc124be34b0dc193a3a1542d08f6114768761` ادغام شد.
 - پس از fetch، شاخهٔ محلی `main` با `origin/main` برابر و working tree clean بود. شاخهٔ baseline نگهداری شده است؛ شاخه‌های کاری حذف نشدند.
 - Windows Build، Chromium E2E، CI و Security/CodeQL موفق‌اند. گزارش‌ها و artifact run در `docs/TEST_REPORT.md` لینک شده‌اند.
-- در زمان آخرین بازبینی این سند، tag و GitHub Release هنوز ساخته نشده‌اند؛ sync پس از انتشار نیز باید دوباره کنترل شود.
+- tag آزمایشی `v0.4.0` به commit `7eb5148a8812810db6573a79f6f1b484e35e30b2` اشاره دارد. [Release](https://github.com/ali-yousefipour/autoyar/releases/tag/v0.4.0) با وضعیت prerelease و workflow [run #1](https://github.com/ali-yousefipour/autoyar/actions/runs/50158881649) موفق است.
+- تمام ۹ asset در `F:\autoyar\dist` دریافت شدند. اندازه و digest هر فایل با GitHub برابر بود؛ هشت checksum داخل `SHA256SUMS.txt` نیز محلی تأیید شدند.
+- Release عمداً unsigned و آزمایشی است. Native Messaging، GUI بومی، durable queue، scheduler و سناریوی خطیار production پیاده یا تأیید نشده‌اند.
