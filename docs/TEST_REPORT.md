@@ -20,8 +20,19 @@
 - `python tests/dom_test.py`: **۳ سناریو موفق**.
 - `python tests/browser_test.py` روی Chromium همراه Playwright: هر دو سناریوی افزونه موفق؛ ضبط و انتقال تصویر روی fixtureهای localhost.
 - `node scripts/secret-scan.mjs`: **۸۷ فایل بررسی‌شده، بدون match**.
-- آزمون‌های Go برای Host و Store اضافه شده‌اند، اما هنوز اجرا نشده‌اند: Go روی ماشین موجود نیست و دریافت مستقیم بستهٔ رسمی در این محیط 404 برگرداند. workflowهای CI و Windows Build اکنون `go test ./...` را اجرا می‌کنند؛ نتیجهٔ این commit هنوز در دسترس نیست.
+- Go روی ماشین محلی نصب نیست، اما `go test ./...` و `go vet ./...` روی runnerهای Linux و Windows در PR #6 موفق شدند.
 - اتصال Native Messaging به Chrome نصب‌شده و تغییر Registry آزمایش نشده‌اند. نسخهٔ feature از این مسیر برای آزمون محلی استفاده نکرده است.
+
+## Hosted CI شاخهٔ `feature/native-messaging-bridge`
+
+چهار workflow روی commit `f6da8ac590ef9cd8d15e0c3b89f605f196d1d286` و PR #6 موفق شدند:
+
+- [CI run #19](https://github.com/ali-yousefipour/autoyar/actions/runs/50168887574): `go test ./...`, `go vet ./...`, ۳۲ آزمون Node، syntax/JSON checks، secret scan و بستهٔ Chrome.
+- [Windows Build run #18](https://github.com/ali-yousefipour/autoyar/actions/runs/50168887467): Go 1.27.5، Go tests/vet، build Windows x64، smoke extraction برای Setup/Portable و تطبیق SHA-256 شانزده فایل افزونهٔ embedded.
+- [Browser E2E run #18](https://github.com/ali-yousefipour/autoyar/actions/runs/50168887496): DOM و extension/recorder E2E موفق.
+- [Security run #18](https://github.com/ali-yousefipour/autoyar/actions/runs/50168887840): secret scan و CodeQL موفق.
+
+Windows Build نه فایل را به Artifact با اندازهٔ فشردهٔ ۵٬۰۷۳٬۹۷۹ بایت و digest `c5a774474d0aa4e0378f8994031621f6a4535b61dfd24c19b52bf50e374990c5` بارگذاری کرد. [دانلود Artifact](https://github.com/ali-yousefipour/autoyar/actions/runs/50168887467/artifacts/17168524363). اجرای installer تعاملی، امضای Authenticode، ثبت Registry و اتصال Native Messaging به Chrome نصب‌شده در این CI پوشش داده نشده است.
 
 ## ناموفق یا انجام‌نشده
 

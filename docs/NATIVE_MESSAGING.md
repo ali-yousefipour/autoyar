@@ -45,4 +45,4 @@
 
 ## آزمون و محدودیت
 
-آزمون‌های Go برای framing، اندازه و truncation، allowlist، خطای schema، ID، import/list/export و پاسخ protocol در `desktop/nativehost/*_test.go` قرار دارند. `go test ./...` در ساخت Windows اجرا می‌شود. آزمون آن، Registry واقعی یا handshake با Chrome نصب‌شده را جایگزین نمی‌کند؛ بعد از merge باید نصب و اتصال روی Windows واقعی جداگانه بررسی شوند.
+آزمون‌های Go برای framing، اندازه و truncation، allowlist، خطای schema، ID، import/list/export و پاسخ protocol در `desktop/nativehost/*_test.go` قرار دارند. `go test ./...`, `go vet ./...` و build/smoke Windows در PR #6 موفق شدند. این آزمون‌ها Registry واقعی یا handshake با Chrome نصب‌شده را جایگزین نمی‌کنند؛ نصب و اتصال روی Windows/Chrome واقعی هنوز جداگانه بررسی نشده‌اند.
