@@ -1,13 +1,29 @@
-import json, os, pathlib, shutil, tempfile, threading, functools, http.server
+import json, os, pathlib, shutil, tempfile, threading, functools, http.server, sys
 from playwright.sync_api import expect, sync_playwright
 ROOT=pathlib.Path(__file__).resolve().parents[1]
 def chromium_executable():
     configured=os.environ.get('CHROMIUM_PATH')
     if configured:return configured
+    configured_root=os.environ.get('PLAYWRIGHT_BROWSERS_PATH')
     if os.name=='nt':
-        root=pathlib.Path(os.environ.get('LOCALAPPDATA',pathlib.Path.home()/'AppData'/'Local'))/'ms-playwright'
+        root=pathlib.Path(configured_root) if configured_root else pathlib.Path(os.environ.get('LOCALAPPDATA',pathlib.Path.home()/'AppData'/'Local'))/'ms-playwright'
         candidates=[*root.glob('chromium-*/chrome-win/chrome.exe'),*root.glob('chromium-*/chrome-win64/chrome.exe')]
-        if candidates:return str(sorted(candidates,key=lambda p:p.parent.parent.name)[-1])
+    elif sys.platform.startswith('linux'):
+        root=pathlib.Path(configured_root) if configured_root else pathlib.Path.home()/'.cache'/'ms-playwright'
+        candidates=[*root.glob('chromium-*/chrome-linux/chrome'),*root.glob('chromium-*/chrome-linux64/chrome')]
+    elif sys.platform=='darwin':
+        root=pathlib.Path(configured_root) if configured_root else pathlib.Path.home()/'Library'/'Caches'/'ms-playwright'
+        candidates=list(root.glob('chromium-*/chrome-mac/Chromium.app/Contents/MacOS/Chromium'))
+    else:
+        candidates=[]
+    if candidates:
+        def revision(path):
+            for part in path.parts:
+                if part.startswith('chromium-'):
+                    try:return int(part.split('-')[-1])
+                    except ValueError:return 0
+            return 0
+        return str(max(candidates,key=revision))
     return None
 class Quiet(http.server.SimpleHTTPRequestHandler):
     def log_message(self,*args): pass
