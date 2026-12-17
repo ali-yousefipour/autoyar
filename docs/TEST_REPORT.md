@@ -1,5 +1,21 @@
 # گزارش آزمون AutoYar
 
+## ضبط و بازپخش select و checkbox — شاخهٔ در حال بررسی
+
+آزمون محلی Windows در ۲۰۲۶-۱۲-۱۸ با داده و صفحه‌های fixture ساختگی:
+
+- `node --test tests/*.test.mjs`: ۳۶ موفق، ۰ ناموفق؛ شامل جداسازی مقدارهای ضبط‌شده، ارجاع boolean، رد نوع نامعتبر پیش از mutation و ثبت journal بدون مقدار ورودی.
+- `python tests/dom_test.py`: موفق؛ select تک‌گزینه‌ای و checkbox، شرط `checkedEquals`، اجرای تکراری بدون event اضافی و رد option غیرفعال، select چندگزینه‌ای و مقدار boolean نامعتبر.
+- `python tests/browser_test.py`: موفق در Chromium همراه Playwright؛ Canvas مرجع متغیر/boolean را ویرایش کرد، recorder فقط نوع و selector را ذخیره کرد و بازپخش واقعی select/check/fill و کلیک در دو صفحهٔ localhost ساختگی انجام شد.
+- `node --check` برای فایل‌های JS/MJS افزونه و parse هر دو manifest: موفق؛ `git diff --check`: موفق.
+- هر ۱۶ فایل `extension/` با `desktop/extension/` برابر SHA-256 هستند. Secret scan: ۸۷ فایل بررسی‌شده، بدون match.
+- Go روی ماشین محلی نصب نیست؛ `go test`/`go vet` و ساخت Windows روی ماشین محلی اجرا نشدند. Windows Build در CI PR #9 اجرای Go، ساخت x64 و smoke بسته‌ها را با موفقیت انجام داد.
+- هر چهار workflow روی PR #9 و head `90ec3f41f221f4d9ca35f0baff27c8a7f4af15b3` موفق شدند: CI `50181897036`، Browser E2E `50181896802`، Windows Build `50181896816`، Security `50181896878`.
+- Artifact Windows آزمایشی run `50181896816`: ۵٬۱۲۴٬۳۲۴ بایت، digest `sha256:2ac4378ed4115aa267af9b3138e4a6fc1a77fbdc2fe0428dca65f26c485ab0f8`، انقضا ۲۰۲۶-۱۲-۳۱. این artifact release نیست.
+- آزمون Chromium Playwright، Chrome نصب‌شده و تعامل واقعی ماوس را اثبات نمی‌کند.
+
+## سابقهٔ Canvas و ادغام قبلی
+
 آخرین آزمون محلی تغییرهای Canvas: ۲۰۲۶-۱۲-۱۸ روی Windows، Node.js 22.23.1، Python 3.14.6 و Chromium همراه Playwright 1.56.1.
 
 ## نتیجهٔ محلی
@@ -22,6 +38,7 @@
 - main Windows Build run 22: https://github.com/ali-yousefipour/autoyar/actions/runs/50176489376
 - main Browser E2E run 22: https://github.com/ali-yousefipour/autoyar/actions/runs/50176489357
 - main Security run 22: https://github.com/ali-yousefipour/autoyar/actions/runs/50176489295
+- PR #8 برای اصلاح ثبت sync مستندات در `5fc0cd481ccc33e4feb9dd6030968750f8a82979` ادغام شد و چهار workflow روی main موفق شدند: CI `50177537811`، Browser E2E `50177537844`، Windows Build `50177537849`، Security `50177537840`.
 - Chromium همراه Playwright معادل Chrome نصب‌شده یا آزمون تعامل ماوس کاربر نیست.
 
 در توسعه، اعتبارسنجی مجدد workflowهای دارای literal و پیش‌نویس recorder با postcondition ناقص شناسایی و اصلاح شدند. پیش‌نویس recorder تا تکمیل شرط، از مسیر اعتبارسنجی و اجرا عبور نمی‌کند.

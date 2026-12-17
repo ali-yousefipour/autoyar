@@ -48,3 +48,9 @@
 - شانزده فایل extension و desktop/extension پس از تغییرات Canvas با SHA-256 برابر بررسی شدند.
 - tag/release v0.4.0 عمداً دست‌نخورده ماند و Canvas را شامل نمی‌شود.
 - چهار workflow push روی commit ادغام main موفق شدند؛ شناسهٔ runها در TEST_REPORT.md ثبت است.
+
+## همگام‌سازی مستندات — ۲۰۲۶-۱۲-۱۸
+
+- PR #8 اصلاح وضعیت sync و گزارش‌های release را با squash در commit `5fc0cd481ccc33e4feb9dd6030968750f8a82979` وارد main کرد.
+- پس از fetch، شاخهٔ محلی و `origin/main` برابر بودند و اختلاف جلو/عقب صفر بود. چهار workflow روی این commit موفق شدند؛ runها در `TEST_REPORT.md` ثبت شده‌اند.
+- شاخهٔ بعدی برای ضبط select و checkbox از همین main ساخته شد. PR #9 با head `90ec3f41f221f4d9ca35f0baff27c8a7f4af15b3` باز است؛ چهار workflow، از جمله Go tests و Windows x64 build، موفق شدند. هنوز merge نشده است.

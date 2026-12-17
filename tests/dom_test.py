@@ -12,6 +12,14 @@ try:
       page.add_script_tag(content=(ROOT/'extension/content-v2.js').read_text())
     def cmd(page,kind,**kw):
       r=page.evaluate('(c)=>window.command(c)',dict(kind=kind,**kw));assert r.get('ok'),r;return r
+    cmd(source,'select',selector='#category',value='north');cmd(source,'check',selector='#verified',checked=True)
+    assert cmd(source,'probe',condition={'selector':'#verified','state':'checkedEquals','value':True})['matched']
+    source.evaluate("document.querySelector('#category').addEventListener('change',()=>window.categoryChanges=(window.categoryChanges||0)+1);document.querySelector('#verified').addEventListener('change',()=>window.checkChanges=(window.checkChanges||0)+1)")
+    cmd(source,'select',selector='#category',value='north');cmd(source,'check',selector='#verified',checked=True)
+    assert source.evaluate('window.categoryChanges') is None and source.evaluate('window.checkChanges') is None
+    assert not source.evaluate("window.command({kind:'select',selector:'#category',value:'disabled',timeout:3000})")['ok']
+    assert not source.evaluate("window.command({kind:'select',selector:'#multiple',value:'north',timeout:3000})")['ok']
+    assert not source.evaluate("window.command({kind:'check',selector:'#verified',checked:'true',timeout:3000})")['ok']
     cmd(source,'fill',selector='#search',value='TEST-001');cmd(source,'click',selector='#submit');cmd(source,'wait',condition={'selector':'#result','state':'textEquals','value':'TEST-001'});f=cmd(source,'captureImage',selector='#photo')['file'];assert f['mime']=='image/png'
     assert cmd(dest,'probe',condition={'selector':'#identity','state':'textEquals','value':'TEST-001'})['matched'];cmd(dest,'uploadImage',selector='#photo',file=f);cmd(dest,'wait',condition={'selector':'#status','state':'textEquals','value':'ready'});cmd(dest,'click',selector='#save');cmd(dest,'wait',condition={'selector':'#saved','state':'textEquals','value':'TEST-001'});assert dest.locator('#photo').evaluate('(e)=>e.files[0].size')==(ROOT/'fixtures/sample.png').stat().st_size
     print('PASS delayed DOM, image fetch/signature and file input upload in two synthetic DOM documents')

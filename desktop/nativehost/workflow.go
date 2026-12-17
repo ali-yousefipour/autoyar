@@ -193,10 +193,15 @@ func validateSteps(items []any, tabs map[string]any, depth int, count *int) erro
 			if !validStringField(step, "selector", 2048) || !validVariableField(step, "file") || !validCondition(step["post"]) {
 				return fmt.Errorf("step %d has invalid upload settings", index+1)
 			}
-		case "fill":
+		case "fill", "select":
 			value, exists := step["value"]
 			if !validStringField(step, "selector", 2048) || !exists || !validRef(value) || (step["post"] != nil && !validCondition(step["post"])) {
-				return fmt.Errorf("step %d has invalid fill settings", index+1)
+				return fmt.Errorf("step %d has invalid %s settings", index+1, kind)
+			}
+		case "check":
+			checked, exists := step["checked"]
+			if !validStringField(step, "selector", 2048) || !exists || !validBooleanRef(checked) || (step["post"] != nil && !validCondition(step["post"])) {
+				return fmt.Errorf("step %d has invalid checkbox settings", index+1)
 			}
 		case "click":
 			if !validStringField(step, "selector", 2048) || !validCondition(step["post"]) {
@@ -234,10 +239,17 @@ func validRef(value any) bool {
 	if object, ok := value.(map[string]any); ok {
 		if variable, exists := object["var"]; exists {
 			name, ok := variable.(string)
-			return ok && validVariableName(name)
+			return len(object) == 1 && ok && validVariableName(name)
+		}
+		if literal, exists := object["literal"]; exists {
+			return len(object) == 1 && validScalar(literal)
 		}
 		return false
 	}
+	return validScalar(value)
+}
+
+func validScalar(value any) bool {
 	switch x := value.(type) {
 	case nil, bool:
 		return true
@@ -249,6 +261,19 @@ func validRef(value any) bool {
 	default:
 		return false
 	}
+}
+
+func validBooleanRef(value any) bool {
+	if object, ok := value.(map[string]any); ok {
+		if variable, exists := object["var"]; exists {
+			name, ok := variable.(string)
+			return len(object) == 1 && ok && validVariableName(name)
+		}
+		_, exists := object["literal"].(bool)
+		return len(object) == 1 && exists
+	}
+	_, ok := value.(bool)
+	return ok
 }
 
 func validCondition(value any) bool {
@@ -266,6 +291,9 @@ func validCondition(value any) bool {
 	case "textEquals", "valueEquals":
 		ref, exists := condition["value"]
 		return exists && validRef(ref)
+	case "checkedEquals":
+		ref, exists := condition["value"]
+		return exists && validBooleanRef(ref)
 	default:
 		return false
 	}
