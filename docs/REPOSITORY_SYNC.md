@@ -54,3 +54,4 @@
 - PR #8 اصلاح وضعیت sync و گزارش‌های release را با squash در commit `5fc0cd481ccc33e4feb9dd6030968750f8a82979` وارد main کرد.
 - پس از fetch، شاخهٔ محلی و `origin/main` برابر بودند و اختلاف جلو/عقب صفر بود. چهار workflow روی این commit موفق شدند؛ runها در `TEST_REPORT.md` ثبت شده‌اند.
 - شاخهٔ ضبط select و checkbox از main ساخته شد؛ PR #9 با squash در `f9951d01e62a26db59e60a2dca25338809556bb8` ادغام شد. پس از fetch، main محلی و `origin/main` برابر و clean هستند. چهار workflow روی PR و push commit ادغام سبز شدند؛ runها و Windows artifact در `TEST_REPORT.md` ثبت شده‌اند.
+- PR #10 گزارش merge و artifact را به‌روز کرد و با squash در `669ebf6f96f0f57a876df05b7fedd0a296eb81ed` ادغام شد. main محلی و `origin/main` روی همین SHA هستند؛ چهار workflow روی push نیز سبز شدند.

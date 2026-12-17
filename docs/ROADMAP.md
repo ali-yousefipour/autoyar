@@ -18,9 +18,9 @@
 | QA | PARTIAL | ۳۶ آزمون Node، ۳ سناریوی DOM، E2E محلی Chromium، بررسی syntax/manifest، hash همسان و secret scan موفق‌اند. چهار workflow PR #9 و push main نیز سبزند؛ Chrome/Registry واقعی و recovery پس از restart باقی است. |
 | ساخت Windows | VERIFIED (CI) | Windows Build PR #6 ساخت Setup/Portable x64، استخراج smoke و تطبیق هش ۱۶ فایل embedded را گذراند؛ EXE unsigned است و Go محلی نصب نیست. |
 | امنیت و امضا | PARTIAL | محدودسازی origin و توقف در ابهام؛ ممیزی کامل و Authenticode certificate موجود نیست. |
-| CI/CD | VERIFIED (CI) | چهار workflow روی PR #6 و PR #7 و push به main موفق‌اند؛ artifactهای Windows و Chrome برای ۱۴ روز در Actions ذخیره شده‌اند. Release v0.4.0 پیش از Native Host و Canvas ساخته شد؛ release جدید منتشر نشده است. |
+| CI/CD | VERIFIED (CI) | چهار workflow PR #9، PR #10 و push main روی `669ebf6f96f0f57a876df05b7fedd0a296eb81ed` موفق‌اند؛ artifactهای Windows و Chrome برای ۱۴ روز در Actions ذخیره شده‌اند. Release جدید `v0.5.0` در حال آماده‌سازی است؛ `v0.4.0` قدیمی باقی می‌ماند. |
 | مستندات | PARTIAL | مستندات current و status ایجاد شدند؛ باید با نتایج CI/release همگام شوند. |
-| انتشار | VERIFIED (v0.4.0) | PRها، tag و Release `v0.4.0` prerelease موفق‌اند؛ این tag پیش از ادغام Native Host ساخته شده و Canvas را نیز شامل نمی‌شود. |
-| sync نهایی | VERIFIED | PR #9 با commit `f9951d01e62a26db59e60a2dca25338809556bb8` ادغام شد؛ main محلی و origin/main روی همین SHA همسان‌اند و چهار workflow push موفق شدند؛ شاخه‌های کاری حفظ شده‌اند. |
+| انتشار | PARTIAL | tag و Release `v0.4.0` prerelease قدیمی‌اند؛ بستهٔ `v0.5.0` و workflow tag آن در شاخهٔ جاری آماده می‌شوند و تا اجرای Release workflow منتشرشده محسوب نمی‌شوند. |
+| sync نهایی | VERIFIED | PR #10 با commit `669ebf6f96f0f57a876df05b7fedd0a296eb81ed` ادغام شد؛ main محلی و origin/main روی همین SHA همسان‌اند و چهار workflow push موفق شدند؛ شاخه‌های کاری حفظ شده‌اند. |
 
 جزئیات قابل حسابرسی در [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md) و [TEST_REPORT.md](TEST_REPORT.md) است.

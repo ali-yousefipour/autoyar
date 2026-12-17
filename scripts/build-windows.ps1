@@ -30,14 +30,14 @@ try {
         go test ./...
         go vet ./...
         New-Item -ItemType Directory -Force -Path (Join-Path $root 'dist') | Out-Null
-        go build -trimpath -ldflags '-s -w' -o (Join-Path $root 'dist\AutoYar-Setup-0.4.0-x64.exe') .
+        go build -trimpath -ldflags '-s -w' -o (Join-Path $root 'dist\AutoYar-Setup-0.5.0-x64.exe') .
     }
     finally {
         Pop-Location
     }
 
-    $setupExe = Join-Path $root 'dist\AutoYar-Setup-0.4.0-x64.exe'
-    $portableExe = Join-Path $root 'dist\AutoYar-Portable-0.4.0-x64.exe'
+    $setupExe = Join-Path $root 'dist\AutoYar-Setup-0.5.0-x64.exe'
+    $portableExe = Join-Path $root 'dist\AutoYar-Portable-0.5.0-x64.exe'
     Copy-Item -LiteralPath $setupExe -Destination $portableExe
 
     $tempRoot = $env:RUNNER_TEMP
@@ -62,7 +62,7 @@ try {
 
     Copy-Item -LiteralPath $portableExe -Destination $portableSmoke
     $env:APPDATA = Join-Path $portableSmoke 'appdata-must-not-be-used'
-    & (Join-Path $portableSmoke 'AutoYar-Portable-0.4.0-x64.exe') --portable --extract
+    & (Join-Path $portableSmoke 'AutoYar-Portable-0.5.0-x64.exe') --portable --extract
     $portableExtension = Join-Path $portableSmoke 'extension-0.3.0'
     if (-not (Test-Path -LiteralPath $portableExtension)) { throw 'Portable smoke test did not extract beside its executable' }
     foreach ($file in $sourceFiles) {
@@ -73,23 +73,23 @@ try {
         }
     }
 
-    Compress-Archive -Path (Join-Path $sourceExtension '*') -DestinationPath (Join-Path $root 'dist\AutoYar-0.4.0-Chrome.zip') -CompressionLevel Optimal -Force
+    Compress-Archive -Path (Join-Path $sourceExtension '*') -DestinationPath (Join-Path $root 'dist\AutoYar-0.5.0-Chrome.zip') -CompressionLevel Optimal -Force
     $portablePackage = Join-Path $tempRoot "autoyar-portable-package-$runSuffix"
     New-Item -ItemType Directory -Path $portablePackage | Out-Null
     Copy-Item -LiteralPath $portableExe -Destination $portablePackage
     Copy-Item -LiteralPath (Join-Path $root 'README.md') -Destination $portablePackage
     Copy-Item -LiteralPath (Join-Path $root 'docs\INSTALL.md') -Destination $portablePackage
-    Compress-Archive -Path (Join-Path $portablePackage '*') -DestinationPath (Join-Path $root 'dist\AutoYar-Portable-0.4.0-x64.zip') -CompressionLevel Optimal -Force
+    Compress-Archive -Path (Join-Path $portablePackage '*') -DestinationPath (Join-Path $root 'dist\AutoYar-Portable-0.5.0-x64.zip') -CompressionLevel Optimal -Force
 
     $enterprisePackage = Join-Path $tempRoot "autoyar-enterprise-package-$runSuffix"
     $enterpriseExtension = Join-Path $enterprisePackage 'extension'
     New-Item -ItemType Directory -Path $enterpriseExtension -Force | Out-Null
     Copy-Item -Path (Join-Path $sourceExtension '*') -Destination $enterpriseExtension -Recurse -Force
     Copy-Item -LiteralPath (Join-Path $root 'docs\ENTERPRISE_INSTALL.md') -Destination $enterprisePackage
-    Compress-Archive -Path (Join-Path $enterprisePackage '*') -DestinationPath (Join-Path $root 'dist\AutoYar-0.4.0-Enterprise.zip') -CompressionLevel Optimal -Force
+    Compress-Archive -Path (Join-Path $enterprisePackage '*') -DestinationPath (Join-Path $root 'dist\AutoYar-0.5.0-Enterprise.zip') -CompressionLevel Optimal -Force
 
-    $sourceArchive = Join-Path $root 'dist\AutoYar-0.4.0-Source.zip'
-    git archive --format=zip --prefix=AutoYar-0.4.0/ --output $sourceArchive HEAD
+    $sourceArchive = Join-Path $root 'dist\AutoYar-0.5.0-Source.zip'
+    git archive --format=zip --prefix=AutoYar-0.5.0/ --output $sourceArchive HEAD
     node (Join-Path $root 'scripts\package-release.mjs')
 }
 finally {

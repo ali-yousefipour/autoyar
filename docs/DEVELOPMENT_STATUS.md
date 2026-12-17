@@ -23,7 +23,7 @@
 | آزمون مرورگر | VERIFIED / BLOCKED | E2E افزونه روی Chromium همراه Playwright موفق؛ اجرای Service Worker در Chrome نصب‌شده در این محیط شروع نشد. |
 | کامپایل Windows x64 | VERIFIED (CI) | Windows Build PR #9 و main: Go tests/vet، ساخت x64، استخراج و hash smoke برای Setup/Portable و کنترل SHA256 شانزده فایل extension موفق شد. Artifact main run `50182863396` برابر ۵٬۱۲۴٬۹۹۳ بایت و digest آن `85754e1d2455e580735d5bf36f87a1bb83216cac4f8e9e3b1430081ec6dff1c2` است و ۱۴ روز در Actions می‌ماند. خروجی unsigned است؛ Go روی این ماشین نصب نیست. |
 | امضای دیجیتال | BLOCKED | EXEهای ۰٫۴٫۰ در CI unsigned ساخته شدند؛ گواهی و کلید معتبر Authenticode ارائه نشده است. |
-| CI و Release | VERIFIED / PARTIAL | چهار workflow PR #6 تا #9 موفق‌اند. ضبط select/checkbox در PR #9 با squash در `f9951d01e62a26db59e60a2dca25338809556bb8` به main ادغام شد؛ هر چهار workflow روی merge commit نیز موفق‌اند. tag/release v0.4.0 بازنویسی نشده و تغییرهای بعدی را ندارد. |
+| CI و Release | VERIFIED / PARTIAL | چهار workflow PR #6 تا #10 موفق‌اند. PR #10 با commit `669ebf6f96f0f57a876df05b7fedd0a296eb81ed` ادغام شد و چهار workflow روی main نیز موفق‌اند. بستهٔ `v0.5.0` در این شاخه آماده می‌شود؛ tag/release `v0.4.0` دست‌نخورده می‌ماند. |
 | مستندات و ممیزی secret | VERIFIED | وضعیت مستند و الگوهای کلید/token/کد ملی روی checkout بررسی شدند؛ matchی پیدا نشد. |
 
 ## مواردی که نباید عملیاتی معرفی شوند
