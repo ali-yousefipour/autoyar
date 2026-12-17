@@ -6,8 +6,8 @@
 - برنامهٔ Windows فعلی کنسولی است؛ UI native، DPI، theme، shortcut و keyboard flow ندارد.
 - Native Messaging در شاخهٔ توسعه فقط handshake/status و انتقال کتابخانهٔ workflow را دارد؛ نصب واقعی Chrome و Registry هنوز تأیید نشده و فرمان‌های اجرا، ضبط و صف وجود ندارند.
 - Scheduler، durable queue و resume پس از restart وجود ندارند.
-- Studio ویرایش JSON دارد؛ Drag & Drop، undo/redo و فرم‌های قابل‌ویرایش کامل ندارند.
-- ضبط به click و fill محدود است و مقدار تایپ‌شده را ذخیره نمی‌کند؛ همهٔ رویدادهای مرورگر ضبط نمی‌شوند.
+- Studio افزونه Canvas بلوک‌های v2 را با Drag & Drop، undo/redo و فرم‌های قابل‌ویرایش پشتیبانی می‌کند؛ drag واقعی ماوس در Chrome، جابه‌جایی بین شاخه‌های تودرتو و GUI بومی Windows هنوز تأیید/پیاده نشده‌اند.
+- ضبط click، fill، select تک‌گزینه‌ای و checkbox را پوشش می‌دهد؛ مقدار کنترل‌ها ذخیره نمی‌شود. keyboard، navigation، دانلود، بارگذاری فایل و رویدادهای مرورگر دیگر ضبط نمی‌شوند.
 - Selectorها CSS هستند؛ XPath/ARIA fallback، iframe و shadow DOM پشتیبانی کامل ندارند.
 - فایل Excel، CSV چندستونه، import/export امن دسته‌ای، SHA-256 عمومی و cleanup خودکار فایل موقت وجود ندارد.
 - ویدیوی CAPTCHA/MFA یا احراز هویت را خودکار نمی‌کند؛ توقف دستی الزامی است.

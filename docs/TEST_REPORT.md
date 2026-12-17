@@ -9,7 +9,9 @@
 - `python tests/browser_test.py`: موفق در Chromium همراه Playwright؛ Canvas مرجع متغیر/boolean را ویرایش کرد، recorder فقط نوع و selector را ذخیره کرد و بازپخش واقعی select/check/fill و کلیک در دو صفحهٔ localhost ساختگی انجام شد.
 - `node --check` برای فایل‌های JS/MJS افزونه و parse هر دو manifest: موفق؛ `git diff --check`: موفق.
 - هر ۱۶ فایل `extension/` با `desktop/extension/` برابر SHA-256 هستند. Secret scan: ۸۷ فایل بررسی‌شده، بدون match.
-- Go روی ماشین محلی نصب نیست؛ `go test`/`go vet` و ساخت Windows برای تغییر Native Host محلی اجرا نشدند. بررسی CI این شاخه پس از Push لازم است.
+- Go روی ماشین محلی نصب نیست؛ `go test`/`go vet` و ساخت Windows روی ماشین محلی اجرا نشدند. Windows Build در CI PR #9 اجرای Go، ساخت x64 و smoke بسته‌ها را با موفقیت انجام داد.
+- هر چهار workflow روی PR #9 و head `90ec3f41f221f4d9ca35f0baff27c8a7f4af15b3` موفق شدند: CI `50181897036`، Browser E2E `50181896802`، Windows Build `50181896816`، Security `50181896878`.
+- Artifact Windows آزمایشی run `50181896816`: ۵٬۱۲۴٬۳۲۴ بایت، digest `sha256:2ac4378ed4115aa267af9b3138e4a6fc1a77fbdc2fe0428dca65f26c485ab0f8`، انقضا ۲۰۲۶-۱۲-۳۱. این artifact release نیست.
 - آزمون Chromium Playwright، Chrome نصب‌شده و تعامل واقعی ماوس را اثبات نمی‌کند.
 
 ## سابقهٔ Canvas و ادغام قبلی

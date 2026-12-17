@@ -15,7 +15,7 @@
 | سناریوی خطیار | BLOCKED | مجوز و محیط test واقعی، selectorهای تأییدشده و کنترل هویت لازم است. |
 | نصب و upgrade | PARTIAL | Load unpacked دستی و ثبت/لغو ثبت opt-in میزبان در HKCU اضافه شده؛ installer بومی، ارتقای خودکار و حذف فایل‌های نصب هنوز وجود ندارند. |
 | زمان‌بندی | NOT_IMPLEMENTED | برنامه‌ریز محلی و جلوگیری از هم‌پوشانی Job لازم است. |
-| QA | PARTIAL | ۳۶ آزمون Node، ۳ سناریوی DOM، E2E محلی Chromium، بررسی syntax/manifest، hash همسان و secret scan موفق‌اند. Go محلی نصب نیست؛ آزمون Go و build این شاخه منتظر CI هستند. Chrome/Registry واقعی و recovery پس از restart باقی است. |
+| QA | PARTIAL | ۳۶ آزمون Node، ۳ سناریوی DOM، E2E محلی Chromium، بررسی syntax/manifest، hash همسان و secret scan موفق‌اند. چهار workflow PR #9 نیز سبزند؛ Chrome/Registry واقعی و recovery پس از restart باقی است. |
 | ساخت Windows | VERIFIED (CI) | Windows Build PR #6 ساخت Setup/Portable x64، استخراج smoke و تطبیق هش ۱۶ فایل embedded را گذراند؛ EXE unsigned است و Go محلی نصب نیست. |
 | امنیت و امضا | PARTIAL | محدودسازی origin و توقف در ابهام؛ ممیزی کامل و Authenticode certificate موجود نیست. |
 | CI/CD | VERIFIED (CI) | چهار workflow روی PR #6 و PR #7 و push به main موفق‌اند؛ artifactهای Windows و Chrome برای ۱۴ روز در Actions ذخیره شده‌اند. Release v0.4.0 پیش از Native Host و Canvas ساخته شد؛ release جدید منتشر نشده است. |
