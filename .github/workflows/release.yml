@@ -1,0 +1,51 @@
+name: Release AutoYar 0.4.0
+
+on:
+  push:
+    tags: ['v0.4.0']
+
+permissions:
+  contents: write
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+      - run: node --test tests/*.test.mjs
+      - run: node scripts/secret-scan.mjs
+      - name: Install Playwright and Chromium
+        run: |
+          python3 -m pip install --disable-pip-version-check playwright==1.56.0
+          python3 -m playwright install --with-deps chromium
+      - run: python3 tests/dom_test.py
+      - run: python3 tests/browser_test.py
+
+  publish:
+    runs-on: windows-latest
+    needs: verify
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: desktop/go.mod
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+      - run: node --test tests/*.test.mjs
+      - name: Build, test and package Windows artifacts
+        shell: pwsh
+        run: ./scripts/build-windows.ps1
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v3
+        with:
+          name: AutoYar 0.4.0
+          body_path: docs/RELEASE_NOTES_0.4.0.md
+          files: dist/*
+          fail_on_unmatched_files: true
+          generate_release_notes: true
+          draft: false
+          prerelease: false

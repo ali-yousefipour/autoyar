@@ -1,0 +1,15 @@
+# ایرادها و محدودیت‌های شناخته‌شده
+
+- Chrome نصب‌شده در آزمون محلی Service Worker افزونه را شروع نکرد؛ علت قطعی پیدا نشده است. آزمون Chromium Playwright موفق بود.
+- E2E به‌کمک manifest موقت با دو host محلی از پیش مجاز اجرا می‌شود؛ UI مجوز اختیاری Chrome به‌تنهایی پوشش داده نشده است.
+- Go در PATH محیط محلی نبود و دریافت مستقیم آرشیو Go پاسخ 404 داد؛ EXE محلی ساخته/اجرا نشده است.
+- برنامهٔ Windows فعلی کنسولی است؛ UI native، DPI، theme، shortcut و keyboard flow ندارد.
+- Native Messaging، Scheduler، durable queue و resume پس از restart وجود ندارند.
+- Studio ویرایش JSON دارد؛ Drag & Drop، undo/redo و فرم‌های قابل‌ویرایش کامل ندارند.
+- ضبط به click و fill محدود است و مقدار تایپ‌شده را ذخیره نمی‌کند؛ همهٔ رویدادهای مرورگر ضبط نمی‌شوند.
+- Selectorها CSS هستند؛ XPath/ARIA fallback، iframe و shadow DOM پشتیبانی کامل ندارند.
+- فایل Excel، CSV چندستونه، import/export امن دسته‌ای، SHA-256 عمومی و cleanup خودکار فایل موقت وجود ندارد.
+- ویدیوی CAPTCHA/MFA یا احراز هویت را خودکار نمی‌کند؛ توقف دستی الزامی است.
+- fixture مقصد save را در سرور واقعی ثبت نمی‌کند. postcondition DOM معادل تأیید backend نیست.
+- سناریوی خطیار تا دریافت دسترسی رسمی و selectorهای تأییدشده مسدود است.
+- ID افزونه و کلید امضا ثابت نیست؛ Web Store/Enterprise package قابل انتشار نیست.

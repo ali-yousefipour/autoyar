@@ -1,0 +1,21 @@
+"""Real Chromium DOM integration with mocked extension message transport. Not a full extension test."""
+import pathlib, os, base64
+from playwright.sync_api import sync_playwright
+ROOT=pathlib.Path(__file__).resolve().parents[1]
+try:
+ with sync_playwright() as p:
+    browser=p.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH'),headless=True,args=['--no-sandbox'])
+    source=browser.new_page();dest=browser.new_page()
+    source.set_content((ROOT/'fixtures/photo-source.html').read_text().replace('sample.png','data:image/png;base64,'+base64.b64encode((ROOT/'fixtures/sample.png').read_bytes()).decode()));dest.set_content((ROOT/'fixtures/photo-destination.html').read_text())
+    for page in [source,dest]:
+      page.evaluate('''()=>{if(!crypto.randomUUID)crypto.randomUUID=()=>String(Math.random()).slice(2);window.chrome={runtime:{id:'test',getURL:()=> 'test-panel',onMessage:{addListener:f=>window.listener=f}}};window.command=(command,id=crypto.randomUUID())=>new Promise(resolve=>window.listener({type:'autoYarV2',requestId:id,origin:location.origin,command:{timeout:3000,...command}},{id:'test',url:'test-panel'},resolve));}''')
+      page.add_script_tag(content=(ROOT/'extension/content-v2.js').read_text())
+    def cmd(page,kind,**kw):
+      r=page.evaluate('(c)=>window.command(c)',dict(kind=kind,**kw));assert r.get('ok'),r;return r
+    cmd(source,'fill',selector='#search',value='TEST-001');cmd(source,'click',selector='#submit');cmd(source,'wait',condition={'selector':'#result','state':'textEquals','value':'TEST-001'});f=cmd(source,'captureImage',selector='#photo')['file'];assert f['mime']=='image/png'
+    assert cmd(dest,'probe',condition={'selector':'#identity','state':'textEquals','value':'TEST-001'})['matched'];cmd(dest,'uploadImage',selector='#photo',file=f);cmd(dest,'wait',condition={'selector':'#status','state':'textEquals','value':'ready'});cmd(dest,'click',selector='#save');cmd(dest,'wait',condition={'selector':'#saved','state':'textEquals','value':'TEST-001'});assert dest.locator('#photo').evaluate('(e)=>e.files[0].size')==(ROOT/'fixtures/sample.png').stat().st_size
+    print('PASS delayed DOM, image fetch/signature and file input upload in two synthetic DOM documents')
+    r=dest.evaluate('''async()=>{let p=window.command({kind:'click',selector:'#later'},'cancel');window.listener({type:'autoYarCancel',requestId:'cancel'},{id:'test',url:'test-panel'},()=>{});let button=document.createElement('button');button.id='later';button.onclick=()=>window.clicked=true;document.body.append(button);let result=await p;return {result,clicked:!!window.clicked}}''');assert not r['result']['ok'] and not r['clicked'],r;print('PASS cancellation prevents pending click')
+    r=dest.evaluate('''async()=>{document.body.append(document.createElement('button'),document.createElement('button'));return command({kind:'click',selector:'button'});}''');assert not r['ok'] and 'Ambiguous' in r['error'];print('PASS ambiguous selector blocked')
+    browser.close()
+finally: pass
