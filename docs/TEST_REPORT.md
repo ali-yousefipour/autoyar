@@ -7,6 +7,8 @@
 - `node --test tests/*.test.mjs`: ۴۰ موفق، ۰ ناموفق. `python tests/dom_test.py`: سه گروه سناریو موفق. `python tests/browser_test.py`: موفق، شامل E2E بستن Studio.
 - `node --check` برای JS/MJS افزونه، parse دو manifest، `git diff --check` و secret scan (۸۹ فایل): موفق. ۱۶ فایل `extension/` و `desktop/extension/` از نظر SHA-256 برابرند.
 - این تغییر پس از tag `v0.5.0` انجام شده و در assetهای Release نیست. ورودی‌ها در حافظهٔ اجرای جاری می‌مانند و پس از restart ذخیره یا resume نمی‌شوند؛ Chrome واقعی و خطیار آزموده نشدند.
+- PR #13 با squash در commit `94ba4f2cc5e2cd7e8de4b5533c8e774a46961736` ادغام شد. چهار workflow روی PR موفق شدند: CI `50192000691`، Browser E2E `50192000627`، Windows Build `50192000688` و Security `50192000587`. اجرای push روی `main` نیز موفق شد: CI `50192290386`، Browser E2E `50192290498`، Windows Build `50192290560` و Security `50192290474`.
+- `v0.5.0` همچنان به commit `7cc4fe8b6b564af1cbb9e4c1f0f22a958902956c` اشاره دارد؛ این قابلیت در فایل‌های Release آن tag نیست.
 
 ## انتشار آزمایشی v0.5.0 — ۲۰۲۶-۱۲-۱۸
 
