@@ -32,6 +32,7 @@ jobs:
       - uses: actions/setup-go@v7
         with:
           go-version-file: desktop/go.mod
+          cache-dependency-path: desktop/go.mod
       - uses: github/codeql-action/init@v4
         with:
           languages: javascript-typescript,go

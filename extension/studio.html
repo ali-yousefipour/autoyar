@@ -1,10 +1,161 @@
-<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>اتوماسیون‌یار</title><link rel="stylesheet" href="studio.css"></head><body>
-<header><div class="brand">AY</div><div><h1>اتوماسیون‌یار</h1><small>استودیو فرایند · شاخهٔ توسعهٔ پس از ۰٫۵٫۰</small><a style="display:block;color:#cde7f5;font-size:12px" href="panel.html">باز کردن حالت سازگاری گردش‌کارهای نسخهٔ ۱</a></div></header>
-<main><p class="note">اجرای محلی روی دامنه‌های مجاز. ابتدا با داده آزمایشی و گردش‌کار بازبینی‌شده اجرا کنید.</p>
-<section><h2>۱. کتابخانه فرایندها</h2><label>فرایند ذخیره‌شده<select id="library"><option value="">انتخاب فرایند</option></select></label><div class="row"><button id="restore">باز کردن</button><button id="save">ذخیره</button><button id="remove" class="secondary">حذف</button></div><div class="row"><button id="export" class="secondary">خروجی JSON</button><label class="file">ورود JSON<input id="import" type="file" accept=".json,application/json"></label></div></section>
-<section><h2>کتابخانهٔ دسکتاپ و اتصال Chrome</h2><pre id="nativeStatus" role="status" aria-live="polite">در حال بررسی ارتباط…</pre><label>شناسهٔ این افزونه برای ثبت میزبان در برنامهٔ Windows<code id="extensionId" dir="ltr" style="display:block;user-select:all;overflow-wrap:anywhere"></code></label><div class="row"><button id="nativeCheck" class="secondary">بررسی اتصال</button><button id="desktopRefresh" class="secondary">به‌روزرسانی فهرست</button></div><label>فرایند دسکتاپ<select id="desktopLibrary"><option value="">ابتدا فهرست را به‌روزرسانی کنید</option></select></label><div class="row"><button id="desktopSave">ذخیره در دسکتاپ</button><button id="desktopLoad" class="secondary">باز کردن از دسکتاپ</button></div></section>
-<section><h2>۲. ضبط فرایند</h2><p>تب‌های مجاز را انتخاب کنید. کلیک‌ها و نوع ورودی بدون مقدار واقعی ضبط می‌شوند. برای کلیک شرط نتیجه تعیین کنید.</p><button id="scan" class="secondary">فهرست تب‌ها</button><div id="recordTabs"></div><div class="row"><button id="recordGrant">مجوز تب‌ها</button><button id="recordStart">شروع ضبط</button><button id="recordStop" class="secondary">پایان ضبط</button></div></section>
-<section><h2>۳. طراحی بصری و اعتبارسنجی</h2><p>بلوک‌ها را از نوار به Canvas بکشید؛ برای جابه‌جایی، دستگیرهٔ هر بلوک را بکشید. افزودن، حذف، ویرایش و جابه‌جایی تا ۱۰۰ تغییر قابل بازگشت دارد. میانبرها: Ctrl+Z و Ctrl+Y.</p><div id="toolbox" class="toolbox" aria-label="بلوک‌های گردش‌کار"></div><div class="row history-row"><button id="undo" class="secondary" disabled>واگرد</button><button id="redo" class="secondary" disabled>ازنو</button><button id="visual" class="secondary">بازسازی Canvas</button><button id="prepare">اعتبارسنجی و انتخاب تب‌ها</button></div><div id="steps" aria-live="polite"></div><details class="json-editor"><summary>ویرایش پیشرفتهٔ JSON</summary><label>ساختار فرایند<textarea id="workflow" spellcheck="false" dir="ltr" aria-label="گردش کار"></textarea></label></details></section>
-<section><h2>۴. تنظیم اجرای دسته‌ای</h2><div id="tabs"></div><button id="grant" class="secondary">اعطای مجوز دامنه‌ها</button><label>متغیرهای موقت JSON<textarea id="inputs" spellcheck="false" dir="ltr" aria-label="ورودی موقت">{}</textarea></label><label class="file">ورود CSV تک‌ستونه (متغیر items)<input id="csv" type="file" accept=".csv,text/csv"></label><div class="row"><button id="run">اجرای فرایند</button><button id="stop" class="danger">توقف</button></div><p>اجرای پس‌زمینه با بستن Studio متوقف نمی‌شود. پس از بسته‌شدن Chrome یا قطع Service Worker، resume خودکار نداریم؛ در وضعیت نامطمئن، قبل از شروع دوباره مقصد را بررسی کنید. ورودی‌ها برای بازیابی پس از restart ذخیره نمی‌شوند.</p></section>
-<section><h2>۵. وضعیت و گزارش</h2><pre id="status" role="status" aria-live="polite">آماده</pre><div id="progress"></div><div class="row"><button id="history" class="secondary">گزارش اجراها</button><button id="clearHistory" class="secondary">پاک‌سازی گزارش</button></div><pre id="report"></pre></section>
-</main><script type="module" src="studio.mjs"></script></body></html>
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>اتوماسیون‌یار · استودیو</title>
+  <link rel="preload" href="./vazirmatn-variable.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="studio.css">
+</head>
+<body>
+  <a class="skip-link" href="#record">رفتن به ضبط</a>
+  <header class="studio-header">
+    <div class="brand-lockup">
+      <a class="brand-mark" href="#record" aria-label="اتوماسیون‌یار، استودیو">AY</a>
+      <div>
+        <p class="brand-name">اتوماسیون‌یار</p>
+        <p class="brand-caption">استودیو ضبط و بازپخش</p>
+      </div>
+    </div>
+    <a class="compat-link" href="panel.html">گردش‌کارهای نسخهٔ ۱</a>
+  </header>
+
+  <nav class="studio-nav" aria-label="بخش‌های استودیو">
+    <a href="#record">ضبط</a>
+    <a href="#review">بازبینی</a>
+    <a href="#replay">بازپخش</a>
+    <a href="#activity">وضعیت اجرا</a>
+  </nav>
+
+  <main>
+    <section class="intro" aria-labelledby="studioTitle">
+      <h1 id="studioTitle">یک فرایند را ضبط کنید، بازبینی کنید و دوباره به کار بگیرید.</h1>
+      <p>ضبط فقط نوع رویداد و نشانی عنصر را نگه می‌دارد؛ مقدار واقعی فیلدها وارد گردش‌کار نمی‌شود. پیش از هر بازپخش، مرحله‌ها و شرط نتیجه را بررسی کنید.</p>
+    </section>
+
+    <section id="record" class="work-section" aria-labelledby="recordTitle">
+      <div class="section-heading">
+        <span class="section-index" aria-hidden="true">۱</span>
+        <div>
+          <h2 id="recordTitle">ضبط در تب‌های انتخاب‌شده</h2>
+          <p>فقط صفحه‌هایی را انتخاب کنید که مجوزشان را دارید. برای آزمون، از صفحهٔ ساختگی استفاده کنید.</p>
+        </div>
+      </div>
+      <div class="record-toolbar">
+        <button id="scan" class="button secondary" type="button">فهرست تب‌ها</button>
+        <div class="record-actions">
+          <button id="recordGrant" class="button secondary" type="button">اعطای مجوز تب‌ها</button>
+          <button id="recordStart" class="button primary" type="button">شروع ضبط</button>
+          <button id="recordStop" class="button quiet" type="button">پایان ضبط</button>
+        </div>
+      </div>
+      <div id="recordTabs" class="tab-list" aria-label="تب‌های قابل انتخاب"></div>
+      <p class="inline-note">کلیک‌ها برای بازبینی ثبت می‌شوند؛ شرط نتیجهٔ هر کلیک را پیش از اجرا تعیین کنید.</p>
+    </section>
+
+    <section id="review" class="work-section" aria-labelledby="reviewTitle">
+      <div class="section-heading">
+        <span class="section-index" aria-hidden="true">۲</span>
+        <div>
+          <h2 id="reviewTitle">بازبینی مرحله‌ها</h2>
+          <p>بلوک‌ها را اضافه یا مرتب کنید، هر مرحله را بررسی کنید و ساختار را اعتبارسنجی کنید.</p>
+        </div>
+      </div>
+
+      <div class="library-tools">
+        <label for="library">فرایندهای ذخیره‌شده</label>
+        <div class="library-row">
+          <select id="library"><option value="">انتخاب فرایند</option></select>
+          <button id="restore" class="button secondary" type="button">باز کردن</button>
+          <button id="save" class="button primary" type="button">ذخیرهٔ فرایند</button>
+          <button id="remove" class="button danger-quiet" type="button">حذف</button>
+        </div>
+        <div class="file-actions">
+          <button id="export" class="button quiet" type="button">خروجی JSON</button>
+          <label class="file-button">ورود JSON<input id="import" type="file" accept=".json,application/json"></label>
+        </div>
+      </div>
+
+      <div class="toolbox-wrap">
+        <h3>افزودن مرحله</h3>
+        <div id="toolbox" class="toolbox" aria-label="بلوک‌های گردش‌کار"></div>
+      </div>
+      <div class="editor-toolbar">
+        <span class="editor-hint">برای جابه‌جایی از دستگیره یا دکمه‌های هر مرحله استفاده کنید.</span>
+        <div class="editor-actions">
+          <button id="undo" class="button compact secondary" type="button" disabled>واگرد</button>
+          <button id="redo" class="button compact secondary" type="button" disabled>ازنو</button>
+          <button id="visual" class="button compact secondary" type="button">بازسازی Canvas</button>
+          <button id="prepare" class="button compact primary" type="button">اعتبارسنجی مرحله‌ها</button>
+        </div>
+      </div>
+      <div id="steps" class="workflow-canvas" aria-live="polite"></div>
+      <details class="advanced-editor json-editor">
+        <summary>ویرایش پیشرفتهٔ JSON</summary>
+        <label for="workflow">ساختار گردش‌کار</label>
+        <textarea id="workflow" spellcheck="false" dir="ltr" aria-label="گردش‌کار JSON"></textarea>
+      </details>
+    </section>
+
+    <section id="replay" class="work-section" aria-labelledby="replayTitle">
+      <div class="section-heading">
+        <span class="section-index" aria-hidden="true">۳</span>
+        <div>
+          <h2 id="replayTitle">آماده‌سازی بازپخش</h2>
+          <p>تب‌های مقصد را تطبیق دهید و مجوزهای لازم را پیش از شروع بدهید.</p>
+        </div>
+      </div>
+      <div id="tabs" class="replay-tabs"></div>
+      <div class="replay-permissions">
+        <button id="grant" class="button secondary" type="button">اعطای مجوز دامنه‌ها</button>
+      </div>
+      <div class="input-grid">
+        <label for="inputs">ورودی‌های موقت JSON <span>فقط برای همین اجرا در حافظه می‌ماند.</span></label>
+        <textarea id="inputs" spellcheck="false" dir="ltr" aria-label="ورودی موقت JSON">{}</textarea>
+        <label class="file-button csv-button">ورود CSV تک‌ستونه <span>برای متغیر items؛ بدون عنوان ستون</span><input id="csv" type="file" accept=".csv,text/csv"></label>
+      </div>
+      <div class="run-toolbar">
+        <button id="run" class="button primary run-button" type="button">اجرای فرایند بازبینی‌شده</button>
+        <button id="stop" class="button danger" type="button">درخواست توقف</button>
+      </div>
+      <p class="inline-note">اجرا در Service Worker افزونه ادامه پیدا می‌کند اگر Studio بسته شود. اگر Chrome بسته یا worker متوقف شود، بازیابی خودکار نداریم؛ پیش از شروع دوباره، مقصد را دستی بررسی کنید.</p>
+    </section>
+
+    <section id="activity" class="work-section activity-section" aria-labelledby="activityTitle">
+      <div class="section-heading">
+        <div>
+          <h2 id="activityTitle">وضعیت و گزارش اجرا</h2>
+          <p>وضعیت مرحله و گزارش محدود اجرای اخیر را اینجا دنبال کنید.</p>
+        </div>
+      </div>
+      <pre id="status" class="run-status" role="status" aria-live="polite">آماده</pre>
+      <div id="progress" class="run-progress" aria-live="polite"></div>
+      <div class="history-toolbar">
+        <button id="history" class="button secondary" type="button">گزارش اجراها</button>
+        <button id="clearHistory" class="button quiet" type="button">پاک‌سازی گزارش</button>
+      </div>
+      <pre id="report" class="run-report"></pre>
+    </section>
+
+    <details class="desktop-connection">
+      <summary>کتابخانهٔ محلی و اتصال به برنامهٔ ویندوز</summary>
+      <p>این اتصال برای خواندن و ذخیرهٔ گردش‌کارها در کتابخانهٔ محلی است. ضبط و بازپخش همچنان در Studio افزونه انجام می‌شود.</p>
+      <pre id="nativeStatus" role="status" aria-live="polite">در حال بررسی ارتباط…</pre>
+      <label for="extensionId">شناسهٔ این افزونه برای ثبت میزبان در برنامهٔ Windows</label>
+      <code id="extensionId" dir="ltr" class="extension-id" tabindex="0"></code>
+      <div class="connection-actions">
+        <button id="nativeCheck" class="button secondary" type="button">بررسی اتصال</button>
+        <button id="desktopRefresh" class="button secondary" type="button">به‌روزرسانی فهرست</button>
+      </div>
+      <label for="desktopLibrary">فرایند دسکتاپ</label>
+      <div class="library-row">
+        <select id="desktopLibrary"><option value="">ابتدا فهرست را به‌روزرسانی کنید</option></select>
+        <button id="desktopSave" class="button primary" type="button">ذخیره در دسکتاپ</button>
+        <button id="desktopLoad" class="button secondary" type="button">باز کردن از دسکتاپ</button>
+      </div>
+    </details>
+  </main>
+  <script type="module" src="studio.mjs"></script>
+</body>
+</html>

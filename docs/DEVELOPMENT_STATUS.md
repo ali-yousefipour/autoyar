@@ -11,10 +11,10 @@
 | انتظار مبتنی بر DOM و توقف در نتیجهٔ مبهم | VERIFIED | آزمون‌های تأخیر، لغو، selector مبهم و جلوگیری از تکرار کلیک. |
 | انتقال PNG/JPEG در صفحات ساختگی | VERIFIED | آزمون DOM و E2E در Chromium Playwright؛ سرور مقصد واقعی آزمایش نشده است. |
 | ورود CSV | PARTIAL | CSV تک‌ستونهٔ ساده؛ Excel/XLSX، تطبیق ستون و اعتبارسنجی دسته‌ای وجود ندارد. |
-| Studio بصری | PARTIAL | Canvas افزونه actionهای workflow v2 از جمله select/check و ویرایش مرجع boolean را می‌سازد؛ افزودن و جابه‌جایی Drag & Drop، ویرایش شرط/حلقهٔ تودرتو، جابه‌جایی صفحه‌کلیدی، واگرد/ازنو تا ۱۰۰ تغییر و JSON پیشرفته دارد. آزمون Chromium محلی با DataTransfer مصنوعی موفق است. تاریخچه فقط در همان نشست حافظه‌ای است؛ designer بومی Windows، کشیدن واقعی با ماوس Chrome نصب‌شده و بازآرایی بین شاخه‌های تودرتو تأیید نشده‌اند. |
-| Windows application | PARTIAL | راه‌انداز Go کنسولی اکنون ثبت اختیاری Native Host برای کاربر جاری و کپی executable نسخه‌دار را دارد؛ رابط GUI، DPI، آیکون و workflow designer بومی وجود ندارد. |
+| Studio بصری | PARTIAL | Canvas افزونه actionهای workflow v2 از جمله select/check و ویرایش مرجع boolean را می‌سازد؛ افزودن و جابه‌جایی Drag & Drop، ویرایش شرط/حلقهٔ تودرتو، جابه‌جایی صفحه‌کلیدی، واگرد/ازنو تا ۱۰۰ تغییر و JSON پیشرفته دارد. صفحه به مسیر ضبط، بازبینی، بازپخش و گزارش مرتب شده است. آزمون Chromium محلی با DataTransfer مصنوعی موفق است. تاریخچه فقط در همان نشست حافظه‌ای است؛ designer بومی Windows، کشیدن واقعی با ماوس Chrome نصب‌شده و بازآرایی بین شاخه‌های تودرتو تأیید نشده‌اند. |
+| Windows application | PARTIAL | پنجرهٔ GUI فارسی/RTL با Wails و WebView2 برای وضعیت اجزا، راهنمای Load unpacked، اتصال اختیاری Native Messaging و عیب‌یابی پیاده شده است. ثبت/حذف اتصال، intent محلی و وضعیت‌های `uncertain`/`conflict` دارد؛ برنامهٔ رابط عملیات مبهم یا کلید متعارض را تکرار، جایگزین یا حذف نمی‌کند. ضبط و replay همچنان فقط در افزونه‌اند. CI در PR #17 bindings و Windows GUI executable را ساخت و استخراج Setup/Portable و pipe را smoke-test کرد؛ پنجرهٔ واقعی WebView2 و اتصال Chrome نصب‌شده هنوز تعاملی تأیید نشده‌اند. designer بومی، updater و installer تعاملی وجود ندارد. |
 | اجرای workflow پس از بستن Studio | PARTIAL | `worker.mjs` workflow v2 را بعد از preflight اجرا می‌کند؛ آزمون Chromium محلی بستن Studio در میانهٔ انتظار و پایان workflow را تأیید کرد. journal فقط metadata دارد؛ restart یا توقف Service Worker resume نمی‌شود و Chrome نصب‌شده آزمایش نشده است. |
-| Native Messaging دوطرفه | PARTIAL | Go host با framing نسخهٔ ۱، request ID، handshake، timeout/reconnect، allowlist و کتابخانهٔ workflow v2 پیاده شده است؛ تغییر در PR #6 ادغام شد. اعتبارسنجی schema سمت Host برای select/check و literalهای نرمال‌شده در PR #9 با `go test`/`go vet` موفق شد. ثبت Registry و اتصال Chrome نصب‌شده هنوز آزمون عملی نشده‌اند؛ کلید عمومی ثابت extension عرضه نشده است. |
+| Native Messaging دوطرفه | PARTIAL | Go host با framing نسخهٔ ۱، request ID، handshake، timeout/reconnect، allowlist و کتابخانهٔ workflow v2 پیاده شده است؛ تغییر در PR #6 ادغام شد. اعتبارسنجی schema سمت Host برای select/check و literalهای نرمال‌شده در PR #9 با `go test`/`go vet` موفق شد. ثبت Registry intent را پیش از تغییر فایل و کلید ذخیره می‌کند؛ نتیجه با API ویندوز خوانده می‌شود و عملیات نامطمئن تکرار خودکار ندارد. ثبت واقعی Registry و اتصال Chrome نصب‌شده هنوز آزمون عملی نشده‌اند؛ کلید عمومی ثابت extension عرضه نشده است. |
 | صف durable و resume | PARTIAL | فقط یک اجرای فعال در حافظهٔ Service Worker و journal/history محدود metadata در `chrome.storage.local`؛ ورودی‌ها ذخیره نمی‌شوند. صف SQLite، چند Job، checkpoint بازیابی‌پذیر و resume خودکار وجود ندارد. |
 | scheduler | NOT_IMPLEMENTED | زمان‌بندی خودکار یا Windows Task Scheduler تنظیم نشده است. |
 | فایل‌ها | PARTIAL | تصویر PNG/JPEG هم‌مبدأ با MIME/امضای فایل، سقف ۵ MiB و محاسبه و بازبینی SHA-256 پیش از upload/save در حافظهٔ اجرا؛ ورودی فایل محلی عمومی، XLSX، cleanup خودکار و گزارش خروجی وجود ندارد. |
@@ -22,9 +22,9 @@
 | نصب Chrome | PARTIAL | Load unpacked دستی؛ Chrome Web Store، CRX و سیاست سازمانی آماده نیستند. |
 | بستهٔ سازمانی | PARTIAL | Windows workflow آرشیو ارزیابی شامل extension و راهنما می‌سازد؛ CRX امضاشده، ID ثابت و نصب اجباری ارائه نمی‌شود. |
 | آزمون مرورگر | VERIFIED / BLOCKED | E2E افزونه روی Chromium همراه Playwright موفق؛ اجرای Service Worker در Chrome نصب‌شده در این محیط شروع نشد. |
-| کامپایل Windows x64 | VERIFIED (CI) | Release run `50185990364` روی tag `v0.5.0` و Windows Build در PR #15/push `main` موفق شدند. خروجی Release unsigned است و Go روی این ماشین نصب نیست. |
+| کامپایل Windows x64 | VERIFIED (PR CI) | Windows Build در PR #17 روی head `f262ef4851bd51e0d2609638398086deea7b2b05` موفق شد؛ bindings، `go test`/`vet`، executable، pipe PING و استخراج آزمایشی Setup/Portable تأیید شدند. [Artifact موقت CI](https://github.com/ali-yousefipour/autoyar/actions/runs/50219392372/artifacts/17191279199) unsigned است و Go روی این ماشین نصب نیست. |
 | امضای دیجیتال | BLOCKED | فایل‌های EXE نسخهٔ `0.5.0` unsigned منتشر شدند؛ گواهی و کلید معتبر Authenticode ارائه نشده است. |
-| CI و Release | VERIFIED / PARTIAL | چهار workflow PR #15 و push `main` موفق‌اند. Release آزمایشی `v0.5.0` در run `50185990364` منتشر شد؛ تغییرهای پس از tag هنوز در دارایی‌های آن نیستند و `v0.4.0` دست‌نخورده ماند. قابلیت‌های عملیاتی این جدول همچنان ناقص‌اند. |
+| CI و Release | VERIFIED (PR CI) / PARTIAL | همهٔ checkهای PR #17 (CI، Chromium، Windows Build، secret scan و CodeQL) روی head بالا موفق‌اند. Release قبلی `v0.5.0` تغییرهای این بازطراحی را ندارد؛ انتشار `v0.6.0` و آزمون مجدد روی `main` هنوز انجام نشده‌اند. قابلیت‌های عملیاتی این جدول همچنان ناقص‌اند. |
 | مستندات و ممیزی secret | VERIFIED | وضعیت مستند و الگوهای کلید/token/کد ملی روی checkout بررسی شدند؛ matchی پیدا نشد. |
 
 ## مواردی که نباید عملیاتی معرفی شوند
@@ -32,5 +32,6 @@
 - fixtureهای HTML فقط مقصدهای ساختگی‌اند و ذخیرهٔ واقعی سرور انجام نمی‌دهند.
 - یک آزمون ۱۰۰۰ ردیفی شبیه‌سازی‌شده، آزمون بار در سامانه یا ۱۰۰۰ عملیات واقعی نیست.
 - موفقیت در Chromium Playwright معادل Chrome نصب‌شده یا خطیار production نیست.
-- راه‌انداز Go کنسولی است؛ Native Host و مسیر ارتباط افزونه پیاده شده‌اند اما اتصال Chrome نصب‌شده/Registry عملی تأیید نشده است. GUI بومی وجود ندارد.
-- Release `v0.5.0` شامل Native Host، Canvas و recorder select/check است اما فقط پیش‌انتشار آزمایشی است؛ GUI بومی، صف پایدار، زمان‌بندی و اتصال مقصد واقعی نداریم و پذیرش محصول کامل نیست.
+- GUI ویندوز از WebView2 سیستم استفاده می‌کند و ضبط/بازپخش را اجرا نمی‌کند. آزمون مرورگر رابط با پل ساختگی است؛ پنجرهٔ WebView2 روی desktop تعاملی هنوز دیده نشده است.
+- ثبت Registry و اتصال Chrome نصب‌شده هنوز عملی تأیید نشده‌اند. Release `v0.5.0` تاریخی فقط پیش‌انتشار آزمایشی است و GUI جدید را شامل نمی‌شود.
+- صف پایدار، زمان‌بندی، resume خودکار، امضای دیجیتال و اتصال مقصد واقعی وجود ندارند؛ پذیرش محصول کامل نیست.

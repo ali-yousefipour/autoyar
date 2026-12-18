@@ -4,7 +4,7 @@
 
 - Node.js 22+ برای آزمون‌های واحد.
 - Python و Playwright/Chromium برای آزمون DOM و extension E2E.
-- Go برای ساخت راه‌انداز کنسولی Windows.
+- Go برای برنامهٔ Windows مبتنی بر Wails/WebView2 و Native Messaging Host.
 - Chrome برای نصب دستی؛ Chrome واقعی ممکن است طبق policy میزبان اجازهٔ extension automation ندهد.
 
 ## مسیرهای اصلی
@@ -16,7 +16,8 @@
 - `extension/worker.mjs`: مرز پیام‌ها و تزریق recorder v1/v2.
 - `extension/content*.js`: adapter DOM.
 - `fixtures/`: صفحات و تصویر synthetic.
-- `desktop/main.go`: راه‌انداز کنسولی، نه app GUI.
+- `desktop/main.go`, `desktop/app_windows.go`: نقطهٔ ورود، رابط GUI و bridge محدود برنامه.
+- `desktop/frontend/`: رابط فارسی راه‌اندازی افزونه، وضعیت محلی و عیب‌یابی؛ ضبط و اجرا در این بخش نیست.
 
 ابتدا `AGENTS.md`، [معماری](ARCHITECTURE.md)، [امنیت](SECURITY.md) و [وضعیت](DEVELOPMENT_STATUS.md) را بخوانید. دستورهای build و test در [BUILD.md](BUILD.md) است.
 

@@ -29,6 +29,8 @@ class Quiet(http.server.SimpleHTTPRequestHandler):
     def log_message(self,*args): pass
 server=http.server.ThreadingHTTPServer(('127.0.0.1',8765),functools.partial(Quiet,directory=str(ROOT/'fixtures')))
 threading.Thread(target=server.serve_forever,daemon=True).start()
+desktop_server=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Quiet,directory=str(ROOT/'desktop'/'frontend')))
+threading.Thread(target=desktop_server.serve_forever,daemon=True).start()
 try:
     with sync_playwright() as p, tempfile.TemporaryDirectory() as profile:
         ext=str(pathlib.Path(profile)/'extension')
@@ -42,8 +44,13 @@ try:
         try:
             worker=ctx.service_workers[0] if ctx.service_workers else ctx.wait_for_event('serviceworker',timeout=15000)
             eid=worker.url.split('/')[2]; print('Extension loaded:',eid,flush=True)
-            source=ctx.new_page();source.goto('http://localhost:8765/photo-source.html');dest=ctx.new_page();dest.goto('http://127.0.0.1:8765/photo-destination.html');panel=ctx.new_page();panel.goto('chrome-extension://'+eid+'/studio.html')
+            source=ctx.new_page();source.goto('http://localhost:8765/photo-source.html');dest=ctx.new_page();dest.goto('http://127.0.0.1:8765/photo-destination.html');panel=ctx.new_page();panel.set_viewport_size({'width':440,'height':920});panel.goto('chrome-extension://'+eid+'/studio.html')
             panel.on('dialog',lambda d:d.accept());panel.on('pageerror',lambda e:print('PAGE ERROR',e,flush=True))
+            assert panel.evaluate('document.documentElement.scrollWidth <= document.documentElement.clientWidth')
+            assert panel.evaluate('async()=>{await document.fonts.ready;return document.fonts.check(\'14px "AutoYar Vazirmatn"\')}')
+            panel.set_viewport_size({'width':390,'height':844});assert panel.evaluate('document.documentElement.scrollWidth <= document.documentElement.clientWidth')
+            panel.set_viewport_size({'width':440,'height':920})
+            expect(panel.get_by_role('navigation',name='بخش‌های استودیو')).to_be_visible()
             canvas=panel.locator('#steps > .canvas-list > .canvas-step')
             panel.evaluate("""()=>{const source=document.querySelector('[data-palette-kind=\"fill\"]'),target=document.querySelector('#steps > .canvas-list'),transfer=new DataTransfer();source.dispatchEvent(new DragEvent('dragstart',{bubbles:true,dataTransfer:transfer}));target.dispatchEvent(new DragEvent('dragover',{bubbles:true,cancelable:true,dataTransfer:transfer}));target.dispatchEvent(new DragEvent('drop',{bubbles:true,cancelable:true,dataTransfer:transfer}));source.dispatchEvent(new DragEvent('dragend',{bubbles:true,dataTransfer:transfer}))}""")
             expect(canvas).to_have_count(2)
@@ -105,6 +112,52 @@ try:
             panel=ctx.new_page();panel.goto('chrome-extension://'+eid+'/studio.html');expect(panel.locator('#status')).to_contain_text('آخرین اجرا',timeout=10000)
             panel.locator('#history').click();expect(panel.locator('#report')).to_contain_text('completed',timeout=5000)
             print('PASS: workflow continues after Studio closes and persists completion state',flush=True)
+
+            app=ctx.new_page()
+            app.set_viewport_size({'width':1180,'height':800})
+            app.route('**/bindings/**/desktopservice.js',lambda route:route.fulfill(content_type='text/javascript',body='''
+              window.__autoYarMock={registered:true,operationState:'uncertain',calls:[]};
+              export async function GetOverview(){return {version:'0.6.0',chromeInstalled:true,extensionInstalled:true,nativeHostRegistered:window.__autoYarMock.registered,nativeHostOperationState:window.__autoYarMock.operationState,nativeHostOperationMessage:window.__autoYarMock.operationState==='uncertain'?'نتیجهٔ عملیات اتصال روشن نیست؛ ثبت یا حذف را تکرار نکنید.':'اتصال کتابخانهٔ دسکتاپ اختیاری است.',workflowCount:3,extensionDirectory:'C:/synthetic/AutoYar/extension'}}
+              export async function OpenChromeExtensions(){window.__autoYarMock.calls.push('openChrome')}
+              export async function OpenStudio(){window.__autoYarMock.calls.push('openStudio')}
+              export async function OpenExtensionFolder(){window.__autoYarMock.calls.push('openFolder')}
+              export async function RegisterNativeHost(id){window.__autoYarMock.calls.push('register:'+id);window.__autoYarMock.registered=true;window.__autoYarMock.operationState='complete'}
+              export async function UnregisterNativeHost(){window.__autoYarMock.calls.push('unregister');window.__autoYarMock.registered=false;window.__autoYarMock.operationState='complete'}
+            '''))
+            app.goto('http://127.0.0.1:'+str(desktop_server.server_address[1])+'/index.html')
+            expect(app.get_by_role('heading',name='ضبط، بازبینی و بازپخش')).to_be_visible()
+            assert app.evaluate('async()=>{await document.fonts.ready;return document.fonts.check(\'14px "AutoYar Vazirmatn"\')}')
+            expect(app.locator('#chromeStatus')).to_contain_text('یافت شد')
+            app.locator('[data-page="setup"]').click()
+            expect(app.get_by_role('heading',name='راه‌اندازی افزونه')).to_be_visible()
+            expect(app.locator('#extensionPath')).to_have_value('C:/synthetic/AutoYar/extension')
+            expect(app.locator('#registrationStatus')).to_contain_text('روشن نیست')
+            assert app.locator('#registerHost').is_disabled()
+            assert app.locator('#unregisterHost').is_disabled()
+            app.locator('[data-page="home"]').click()
+            app.evaluate("window.__autoYarMock.operationState='none'")
+            app.locator('#refreshStatus').click()
+            expect(app.locator('#appStatus')).to_contain_text('به‌روز شد')
+            app.locator('[data-page="setup"]').click()
+            app.locator('#extensionId').fill('invalid')
+            app.locator('#registerHost').click()
+            expect(app.locator('#appStatus')).to_contain_text('۳۲ نویسه')
+            extension_id='a'*32
+            app.locator('#extensionId').fill(extension_id)
+            app.locator('#registerHost').click()
+            expect(app.locator('#appStatus')).to_contain_text('برای همین کاربر ثبت شد')
+            assert app.evaluate('window.__autoYarMock.calls').count('register:'+extension_id)==1
+            app.locator('#themeToggle').click()
+            assert app.locator('html').get_attribute('data-theme') in ['light','dark']
+            app.locator('#unregisterHost').click()
+            expect(app.locator('#removeHostDialog')).to_be_visible()
+            app.locator('#confirmRemoveHost').click()
+            expect(app.locator('#appStatus')).to_contain_text('ثبت میزبان حذف شد')
+            assert app.evaluate('window.__autoYarMock.calls').count('unregister')==1
+            app.set_viewport_size({'width':860,'height':680})
+            assert app.evaluate('document.documentElement.scrollWidth <= document.documentElement.clientWidth')
+            print('PASS: Windows setup guide shows real component states and registration/recovery actions against a synthetic bridge',flush=True)
         finally:
             ctx.close()
-finally: server.shutdown()
+finally:
+    server.shutdown();desktop_server.shutdown()

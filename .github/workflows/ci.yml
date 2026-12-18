@@ -20,6 +20,7 @@ jobs:
       - uses: actions/setup-go@v7
         with:
           go-version-file: desktop/go.mod
+          cache-dependency-path: desktop/go.mod
       - name: Run Native Messaging host tests
         working-directory: desktop
         run: go test ./...
@@ -39,8 +40,8 @@ jobs:
       - name: Build extension artifact
         run: |
           mkdir -p dist
-          (cd extension && zip -qr ../dist/AutoYar-0.5.0-Chrome.zip .)
-          sha256sum dist/AutoYar-0.5.0-Chrome.zip > dist/SHA256SUMS.txt
+          (cd extension && zip -qr ../dist/AutoYar-0.6.0-Chrome.zip .)
+          sha256sum dist/AutoYar-0.6.0-Chrome.zip > dist/SHA256SUMS.txt
       - uses: actions/upload-artifact@v7
         with:
           name: autoyar-extension-ci

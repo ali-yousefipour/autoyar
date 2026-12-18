@@ -14,7 +14,7 @@
 4. CIهای Windows build، browser E2E و security را اجرا کنید؛ artifactها و checksumها را بازبینی کنید.
 5. PR بسازید، کنترل‌ها را بررسی کنید و فقط در صورت پذیرش repository merge کنید.
 6. پس از merge و ساخت Windows x64، وضعیت امضا، release assets و محدودیت‌ها را منتشر کنید.
-7. وضعیت Native Messaging را از روی Host/Chrome واقعی بررسی کنید؛ سپس GUI بومی، durable queue و Enterprise را مستقل از runner وب ادامه دهید. تا داشتن کلید و ID افزونه، بستهٔ سازمانی ادعا نشود.
+7. وضعیت Native Messaging را از روی Host/Chrome واقعی بررسی کنید؛ UI Windows فقط نصب و اتصال را هدایت می‌کند و ضبط/بازپخش در افزونه می‌ماند. Durable queue و Enterprise را مستقل از رابط ادامه دهید. تا داشتن کلید و ID افزونه، بستهٔ سازمانی ادعا نشود.
 
 ## خط قرمزهای مهندسی
 

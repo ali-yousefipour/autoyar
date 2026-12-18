@@ -3,7 +3,7 @@
 - Chrome نصب‌شده در آزمون محلی Service Worker افزونه را شروع نکرد؛ علت قطعی پیدا نشده است. آزمون Chromium Playwright موفق بود.
 - E2E به‌کمک manifest موقت با دو host محلی از پیش مجاز اجرا می‌شود؛ UI مجوز اختیاری Chrome به‌تنهایی پوشش داده نشده است.
 - Go در PATH محیط محلی نبود و دریافت مستقیم آرشیو Go پاسخ 404 داد؛ EXE محلی ساخته/اجرا نشده است.
-- برنامهٔ Windows فعلی کنسولی است؛ UI native، DPI، theme، shortcut و keyboard flow ندارد.
+- برنامهٔ Windows GUI فارسی روی WebView2 سیستم دارد؛ نمایش پنجره روی Windows و ثبت Native Messaging با Chrome نصب‌شده هنوز آزمایش نشده‌اند.
 - Native Messaging در شاخهٔ توسعه فقط handshake/status و انتقال کتابخانهٔ workflow را دارد؛ نصب واقعی Chrome و Registry هنوز تأیید نشده و فرمان‌های اجرا، ضبط و صف وجود ندارند.
 - Scheduler، durable queue و resume پس از restart وجود ندارند.
 - Studio افزونه Canvas بلوک‌های v2 را با Drag & Drop، undo/redo و فرم‌های قابل‌ویرایش پشتیبانی می‌کند؛ drag واقعی ماوس در Chrome، جابه‌جایی بین شاخه‌های تودرتو و GUI بومی Windows هنوز تأیید/پیاده نشده‌اند.

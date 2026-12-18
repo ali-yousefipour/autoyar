@@ -1,5 +1,13 @@
 # گزارش آزمون AutoYar
 
+## بازطراحی رابط v0.6.0 — اعتبارسنجی محلی و CI
+
+- Studio افزونه به مسیر ضبط/بازبینی/بازپخش/وضعیت مرتب شد؛ برنامهٔ Windows راه‌اندازی/اتصال/عیب‌یابی را هدایت می‌کند. ضبط و بازپخش همچنان در افزونه‌اند و قابلیت عملیاتی تازه‌ای اضافه نشده است.
+- `node --test tests/*.test.mjs`: ۴۱ موفق، ۰ ناموفق. `python tests/dom_test.py`: سه گروه سناریو موفق. `python tests/browser_test.py`: موفق در Chromium همراه Playwright؛ workflowهای افزونه و رابط Windows با پل ساختگی، صفحه‌ها و شناسه‌های synthetic را بررسی کرد.
+- E2E فونت محلی را در هر دو رابط بارگذاری‌شده بررسی کرد. Studio در عرض‌های ۳۹۰ و ۴۴۰ پیکسل و برنامه در ۸۶۰ و ۱۱۸۰ پیکسل سرریز افقی نداشت. `scripts/build-windows.ps1` با PowerShell AST parse شد؛ هر ۲۰ فایل ریشهٔ `extension/` و `desktop/extension/` SHA-256 برابر دارند. دو نسخهٔ font asset نیز hash `4E3FA217D38FDAFC1FEA4414CEB58CA5E662CF0AB5FA735A8C8C20E8B42CAD92` دارند.
+- همهٔ checkهای PR #17 روی head `f262ef4851bd51e0d2609638398086deea7b2b05` موفق شدند: [اجرای Windows Build](https://github.com/ali-yousefipour/autoyar/actions/runs/50219392372)، CI، Chromium E2E، secret scan و CodeQL. Windows CI روی Go 1.27.5، bindings و executable با GUI subsystem را ساخت؛ `go test ./...`، `go vet ./...`، Native Messaging stdio PING و استخراج آزمایشی Setup/Portable را اجرا کرد و SHA-256 فایل‌های تعبیه‌شده را سنجید. این اجرا پنجرهٔ WebView2 یا اتصال واقعی Chrome را باز نکرد.
+- artifact موقت CI با نام `autoyar-windows-x64`، ۱۴٬۴۹۲٬۰۰۶ بایت و digest `sha256:04f665e75d15cb7419886e6a87122ffb30dd93cb5202677df34796b7dca1850a` است؛ [دریافت از اجرای PR](https://github.com/ali-yousefipour/autoyar/actions/runs/50219392372/artifacts/17191279199). این artifact موقت ۱۴روزه است، Release نیست. Go روی ماشین محلی نصب نیست؛ EXEها unsigned هستند و ثبت واقعی Registry، اتصال Chrome نصب‌شده و اجرای تعاملی WebView2 تأیید نشده‌اند.
+
 ## توسعهٔ پس از tag v0.5.0 — اجرای پس‌زمینه
 
 - اجرای v2 از Studio به Service Worker منتقل شد. آزمون Chromium همراه Playwright با صفحهٔ synthetic تأیید کرد بستن Studio هنگام `wait` اجرای workflow را متوقف نمی‌کند و گزارش `completed` پس از بازکردن Studio دیده می‌شود.
