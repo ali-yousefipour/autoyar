@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "AutoYar | اتوماسیون‌یار",
-  "version": "0.6.1",
+  "version": "0.6.2",
   "description": "استودیو آزمایشی محلی برای گردش‌کارهای مرورگرِ مجاز",
   "minimum_chrome_version": "116",
   "permissions": [

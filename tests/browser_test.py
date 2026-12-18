@@ -93,19 +93,34 @@ try:
             panel.locator('#recordTabs input[data-origin="http://localhost:8765"]').check()
             panel.locator('#recordStart').click()
             expect(panel.locator('#status')).to_contain_text('ضبط فعال',timeout=10000)
+            expect(panel.locator('#recordingSummary')).to_contain_text('0 مرحله')
+            expect(panel.locator('#recordStop')).to_be_enabled();expect(panel.locator('#recordStart')).to_be_disabled()
+            panel.close();panel=ctx.new_page();panel.set_viewport_size({'width':440,'height':920});panel.goto('chrome-extension://'+eid+'/studio.html')
+            panel.on('dialog',lambda d:d.accept());panel.on('pageerror',lambda e:print('PAGE ERROR',e,flush=True))
+            expect(panel.locator('#recordingState')).to_have_attribute('data-state','recording',timeout=10000)
+            expect(panel.locator('#recordingSummary')).to_contain_text('0 مرحله')
             source.locator('#category').focus();source.locator('#category').press('ArrowDown')
             source.locator('#verified').uncheck()
-            source.locator('#search').fill('TEST-002');source.locator('#search').press('Tab');source.locator('#submit').click()
+            source.locator('#search').fill('TEST-002');source.locator('#search').press('Tab');source.locator('#contact').fill('synthetic@example.test');source.locator('#contact').press('Tab');source.locator('#day').fill('2026-03-17');source.locator('#day').press('Tab');source.locator('#submit').click()
+            assert source.locator('#day').input_value()=='2026-03-17'
+            expect(panel.locator('#recordingSummary')).to_contain_text('5 مرحله',timeout=10000)
+            expect(panel.locator('#recordingSteps li')).to_have_count(5)
             panel.locator('#recordStop').click();expect(panel.locator('#status')).to_contain_text('ضبط پایان',timeout=10000)
+            expect(panel.locator('#recordStop')).to_be_disabled();expect(panel.locator('#recordingSteps')).to_be_hidden()
             w=json.loads(panel.locator('#workflow').input_value())
-            assert [x['kind'] for x in w['steps']]==['select','check','fill','click']
-            assert [w['steps'][i]['value'] for i in [0,2]]==[{'var':'v1'},{'var':'v3'}]
+            assert [x['kind'] for x in w['steps']]==['select','check','fill','fill','click']
+            assert [w['steps'][i]['value'] for i in [0,2,3]]==[{'var':'v1'},{'var':'v3'},{'var':'v4'}]
             assert w['steps'][1]['checked']=={'var':'v2'}
-            assert 'local' not in json.dumps(w['steps']) and 'TEST-002' not in json.dumps(w) and '"checked":true' not in json.dumps(w)
-            click_card=panel.locator('#steps > .canvas-list > .canvas-step[data-kind="click"]');click_card.locator('.canvas-condition input').fill('#result');panel.locator('#inputs').fill(json.dumps({'v1':'local','v2':False,'v3':'TEST-003'}));panel.locator('#prepare').click();expect(panel.locator('#status')).to_contain_text('ساختار معتبر',timeout=5000);w=json.loads(panel.locator('#workflow').input_value());assert w['steps'][3]['post']['selector']=='#result';assert 'local' not in json.dumps(w['steps']) and 'TEST-002' not in json.dumps(w);source.locator('#category').select_option('north');source.locator('#verified').check();source.evaluate("document.querySelector('#result').hidden=true;document.querySelector('#result').textContent='';document.querySelector('#search').value=''");panel.locator('#run').click();expect(panel.locator('#status')).to_contain_text('پایان؛',timeout=20000);assert source.locator('#category').input_value()=='local' and not source.locator('#verified').is_checked() and source.locator('#result').inner_text()=='TEST-003';print('PASS: recorder stores no control values; Canvas replays typed select and checkbox inputs on the synthetic page',flush=True)
+            assert 'local' not in json.dumps(w['steps']) and 'TEST-002' not in json.dumps(w) and 'synthetic@example.test' not in json.dumps(w) and '2026-03-17' not in json.dumps(w) and '"checked":true' not in json.dumps(w)
+            expect(panel.locator('#workflowReadiness')).to_contain_text('1 کلیک')
+            expect(panel.locator('.step-status')).to_contain_text('نیازمند شرط نتیجه')
+            panel.locator('#prepare').click();expect(panel.locator('#status')).to_contain_text('شرط نتیجه',timeout=5000)
+            click_card=panel.locator('#steps > .canvas-list > .canvas-step[data-kind="click"]')
+            assert click_card.locator('.canvas-condition input').evaluate('(e)=>e===document.activeElement')
+            click_card.locator('.canvas-condition input').fill('#result');panel.locator('#inputs').fill(json.dumps({'v1':'local','v2':False,'v3':'TEST-003','v4':'synthetic@example.test'}));panel.locator('#prepare').click();expect(panel.locator('#status')).to_contain_text('ساختار معتبر',timeout=5000);w=json.loads(panel.locator('#workflow').input_value());assert w['steps'][4]['post']['selector']=='#result';assert 'local' not in json.dumps(w['steps']) and 'TEST-002' not in json.dumps(w) and 'synthetic@example.test' not in json.dumps(w) and '2026-03-17' not in json.dumps(w);source.locator('#category').select_option('north');source.locator('#verified').check();source.evaluate("document.querySelector('#result').hidden=true;document.querySelector('#result').textContent='';document.querySelector('#search').value='';document.querySelector('#contact').value='';document.querySelector('#day').value=''");panel.locator('#run').click();expect(panel.locator('#status')).to_contain_text('پایان؛',timeout=20000);assert source.locator('#category').input_value()=='local' and not source.locator('#verified').is_checked() and source.locator('#result').inner_text()=='TEST-003' and source.locator('#contact').input_value()=='synthetic@example.test';print('PASS: recording resumes in Studio after close, captures privacy-safe inputs, and replays reviewed form steps on synthetic pages',flush=True)
             background_tab=ctx.new_page();background_tab.goto('http://localhost:8765/background-run.html')
             background_workflow={'version':2,'name':'synthetic-background-run','tabs':{'page':'http://localhost:8765'},'steps':[{'kind':'wait','tab':'page','condition':{'selector':'#ready','state':'visible'}}]}
-            panel.locator('#workflow').fill(json.dumps(background_workflow));panel.locator('#workflow').dispatch_event('change');panel.locator('#prepare').click();expect(panel.locator('#status')).to_contain_text('ساختار معتبر',timeout=5000)
+            panel.locator('.json-editor > summary').click();panel.locator('#workflow').fill(json.dumps(background_workflow));panel.locator('#workflow').dispatch_event('change');panel.locator('#prepare').click();expect(panel.locator('#status')).to_contain_text('ساختار معتبر',timeout=5000)
             background_ids=worker.evaluate("async url => (await chrome.tabs.query({url})).map(tab => tab.id)",'http://localhost:8765/background-run.html');assert len(background_ids)==1
             panel.locator('#tabs select').select_option(str(background_ids[0]));panel.locator('#run').click();panel.close()
             background_tab.locator('#ready').wait_for(state='visible',timeout=10000)
@@ -117,7 +132,7 @@ try:
             app.set_viewport_size({'width':1180,'height':800})
             app.route('**/bindings/**/desktopservice.js',lambda route:route.fulfill(content_type='text/javascript',body='''
               window.__autoYarMock={registered:true,operationState:'uncertain',calls:[]};
-              export async function GetOverview(){return {version:'0.6.1',chromeInstalled:true,extensionInstalled:true,nativeHostRegistered:window.__autoYarMock.registered,nativeHostOperationState:window.__autoYarMock.operationState,nativeHostOperationMessage:window.__autoYarMock.operationState==='uncertain'?'نتیجهٔ عملیات اتصال روشن نیست؛ ثبت یا حذف را تکرار نکنید.':'اتصال کتابخانهٔ دسکتاپ اختیاری است.',workflowCount:3,extensionDirectory:'C:/synthetic/AutoYar/extension'}}
+              export async function GetOverview(){return {version:'0.6.2',chromeInstalled:true,extensionInstalled:true,nativeHostRegistered:window.__autoYarMock.registered,nativeHostOperationState:window.__autoYarMock.operationState,nativeHostOperationMessage:window.__autoYarMock.operationState==='uncertain'?'نتیجهٔ عملیات اتصال روشن نیست؛ ثبت یا حذف را تکرار نکنید.':'اتصال کتابخانهٔ دسکتاپ اختیاری است.',workflowCount:3,extensionDirectory:'C:/synthetic/AutoYar/extension'}}
               export async function OpenChromeExtensions(){window.__autoYarMock.calls.push('openChrome')}
               export async function OpenStudio(){window.__autoYarMock.calls.push('openStudio')}
               export async function OpenExtensionFolder(){window.__autoYarMock.calls.push('openFolder')}

@@ -1,8 +1,10 @@
 (()=>{
   if(globalThis.__autoYarV2)return;globalThis.__autoYarV2=true;
-  const denied=e=>!!e.closest('input[type=password],input[type=hidden],input[type=file],input[autocomplete*=password],input[autocomplete*=one-time-code],input[autocomplete*=cc-]');
+  const denied=e=>!!e.closest('input[type=password],input[type=hidden],input[type=file],input[autocomplete*=password],input[autocomplete*=one-time-code],input[autocomplete*=cc-],input[autocomplete*=username]');
   const visible=e=>!!e&&e.getClientRects().length>0&&getComputedStyle(e).visibility==='visible'&&getComputedStyle(e).display!=='none';
   const enabled=e=>visible(e)&&!e.matches(':disabled')&&!e.closest('[inert],[aria-disabled=true],[aria-busy=true]')&&getComputedStyle(e).pointerEvents!=='none';
+  const fillableTypes=new Set(['text','search','number','email','tel','url','date','time','datetime-local','month','week','range','color']);
+  const inViewport=e=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0&&r.bottom>0&&r.right>0&&r.top<innerHeight&&r.left<innerWidth;};
   function validImage(b,m){return b.length>8&&b.length<=5*1024*1024&&(m==='image/png'&&[137,80,78,71,13,10,26,10].every((v,i)=>b[i]===v)||m==='image/jpeg'&&b[0]===255&&b[1]===216&&b[2]===255);}
   function unique(selector){const all=document.querySelectorAll(selector);if(all.length>1)throw Error('Ambiguous selector');const e=all[0];if(e&&denied(e))throw Error('Sensitive field prohibited');return e;}
   function match(c){const e=unique(c.selector);if(c.state==='hidden')return !visible(e);if(!visible(e))return false;switch(c.state){case 'visible':return true;case 'enabled':return enabled(e);case 'textEquals':return e.textContent.trim()===c.value;case 'valueEquals':return 'value'in e&&e.value===c.value;case 'checkedEquals':return e instanceof HTMLInputElement&&e.type==='checkbox'&&typeof c.value==='boolean'&&e.checked===c.value;case 'imageMissing':return e instanceof HTMLImageElement&&(!e.getAttribute('src')|| (e.complete&&e.naturalWidth===0));case 'imageReady':return e instanceof HTMLImageElement&&e.complete&&e.naturalWidth>0;default:throw Error('Invalid condition');}}
@@ -37,10 +39,12 @@
       // No arbitrary script, file selection, or password access.
       const e=await until(()=>{const e=unique(c.selector);return enabled(e)&&e;},c.timeout);
       if(ctrl.signal.aborted)throw new DOMException('Stopped','AbortError');
+      if(!inViewport(e))e.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});
+      if(!inViewport(e))throw Error('Element could not be brought into the viewport');
       if(unique(c.selector)!==e||!enabled(e))throw Error('Element changed');
       if(c.kind==='click'){if(!e.matches('button,a,[role=button],input[type=submit],input[type=button]'))throw Error('Unsupported click target');e.click();return {};}
       if(c.kind==='fill'){
-        if(!((e instanceof HTMLInputElement&&['text','search','number'].includes(e.type))||e instanceof HTMLTextAreaElement)||e.readOnly)throw Error('Unsupported input');
+        if(!((e instanceof HTMLInputElement&&fillableTypes.has(e.type))||(e instanceof HTMLTextAreaElement))||e.readOnly)throw Error('Unsupported input');
         const proto=e instanceof HTMLTextAreaElement?HTMLTextAreaElement.prototype:HTMLInputElement.prototype;Object.getOwnPropertyDescriptor(proto,'value').set.call(e,c.value);e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}));return {};
       }
       if(c.kind==='select'){

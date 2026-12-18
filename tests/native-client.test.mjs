@@ -18,7 +18,7 @@ class FakePort {
     if (message.command === 'IMPORT_WORKFLOW') return;
     const result = message.command === 'HELLO' ? { protocolVersion: 1 }
       : message.command === 'PING' ? { pong: true }
-        : { version: '0.6.1' };
+        : { version: '0.6.2' };
     queueMicrotask(() => this.onMessage.emit({ protocolVersion: 1, id: message.id, ok: true, result }));
   }
   disconnect() { this.disconnected = true; this.onDisconnect.emit(); }
@@ -40,7 +40,7 @@ function clientWithPorts() {
 test('handshakes once and correlates concurrent native requests', async () => {
   const { client, ports } = clientWithPorts();
   const values = await Promise.all([client.request('PING'), client.request('GET_VERSION')]);
-  assert.deepEqual(values, [{ pong: true }, { version: '0.6.1' }]);
+  assert.deepEqual(values, [{ pong: true }, { version: '0.6.2' }]);
   assert.equal(ports.length, 1);
   assert.deepEqual(ports[0].sent.map(message => message.command).sort(), ['GET_VERSION', 'HELLO', 'PING']);
   assert.equal(new Set(ports[0].sent.map(message => message.id)).size, 3);

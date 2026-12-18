@@ -1,5 +1,13 @@
 # گزارش آزمون AutoYar
 
+## بازطراحی مسیر ضبط و بازپخش v0.6.2 — آزمون محلی
+
+- `node --test tests/*.test.mjs`: ۴۱ موفق، ۰ ناموفق. `python tests/dom_test.py`: سه گروه سناریو موفق؛ شامل fill ایمیل/تاریخ و اسکرول هدف بیرون viewport در سندهای synthetic.
+- `python tests/browser_test.py`: چهار گروه E2E موفق در Chromium همراه Playwright. ضبط پس از بستن Studio بازیابی شد، شمارش زنده و توقف بررسی شدند، مقدار email در workflow ثبت نشد، شرط ناقص کلیک دیده شد و پس از بازبینی فرم روی fixture بازپخش شد؛ ادامهٔ اجرا بعد از بستن Studio و راهنمای Desktop با پل ساختگی نیز موفق بود.
+- `node scripts/secret-scan.mjs`: ۱۱۶ فایل بررسی شد، بدون match. ۲۰ فایل `extension/` و `desktop/extension/` از نظر SHA-256 برابرند.
+- آزمون Go محلی اجرا نشد: `go` روی ماشین در PATH موجود نیست. PR CI و Release workflow باید `go test ./...`، `go vet ./...` و بسته‌بندی Windows را تأیید کنند.
+- این نتایج از Chromium همراه Playwright و صفحه‌های `localhost` ساختگی‌اند؛ Chrome نصب‌شده، سایت واقعی، Registry و ثبت/اتصال Native Messaging آزمایش نشدند.
+
 ## اصلاح پل Windows v0.6.1 — انتشار آزمایشی
 
 - باینری منتشرشدهٔ `v0.6.0` binding حل‌نشدهٔ `@wailsio/runtime` داشت؛ frontend خام WebView2 bundler یا npm runtime نداشت و `GetOverview` اجرا نمی‌شد. Build اکنون bindingها را با runtime داخلی تولید می‌کند و دو شرط build-time برای binding وضعیت و import runtime دارد.

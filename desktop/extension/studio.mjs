@@ -1,7 +1,7 @@
 import {validateWorkflow,originOf,pattern} from './runner-v2.mjs';
 
 const $=id=>document.getElementById(id);
-let prepared=null,controller=null,library=[];
+let prepared=null,controller=null,library=[],activeRecording=null;
 let undoStack=[],redoStack=[],lastValidSnapshot='',jsonFocusBaseline='',jsonFocusRecorded=false;
 const kinds=['wait','assert','fill','select','check','click','extract','extractList','foreach','if','captureImage','uploadImage','saveImage'];
 const kindNames={wait:'انتظار شرطی',assert:'بررسی شرط',fill:'پرکردن فیلد',select:'انتخاب گزینه',check:'تغییر وضعیت چک‌باکس',click:'کلیک با تأیید نتیجه',extract:'استخراج مقدار',extractList:'استخراج فهرست',foreach:'تکرار برای هر مورد',if:'شرط متغیر',captureImage:'دریافت تصویر',uploadImage:'بارگذاری تصویر',saveImage:'ذخیرهٔ تصویر'};
@@ -31,6 +31,35 @@ function showRunJournal(journal){
 }
 chrome.storage.onChanged.addListener((changes,area)=>{if(area==='local'&&changes.studioJournal)showRunJournal(changes.studioJournal.newValue);});
 async function restoreRunJournal(){const {studioJournal}=await chrome.storage.local.get('studioJournal');showRunJournal(studioJournal);}
+const recordingKindNames={click:'کلیک',fill:'فیلد',select:'انتخاب',check:'چک‌باکس'};
+function renderRecordingState(recording){
+  activeRecording=recording&&Array.isArray(recording.steps)?recording:null;
+  const isActive=Boolean(activeRecording&&(activeRecording.tabs||Number.isInteger(activeRecording.tabId)));
+  const count=activeRecording?.steps.length||0;
+  const aliases=activeRecording?.tabs?Object.values(activeRecording.tabs).map(t=>t.alias):[];
+  const state=$('recordingState');state.dataset.state=isActive?'recording':'idle';
+  $('recordingSummary').textContent=isActive?`ضبط فعال · ${count} مرحله`:'آمادهٔ ضبط';
+  $('recordingDetail').textContent=isActive
+    ?`جلسه در مرورگر حفظ شده است${aliases.length?` · تب‌های انتخاب‌شده: ${aliases.join('، ')}`:''}. با بستن Studio ضبط متوقف نمی‌شود.`
+    :'یک یا چند تب مجاز را انتخاب کنید و ضبط را شروع کنید.';
+  const list=$('recordingSteps');list.replaceChildren();list.hidden=!isActive||!count;
+  if(isActive&&count){
+    const first=Math.max(0,count-12);
+    for(let i=first;i<count;i++){
+      const step=activeRecording.steps[i],item=document.createElement('li');
+      item.textContent=`${i+1}. ${recordingKindNames[step.kind]||'مرحله'} · ${step.tab||aliases[0]||'تب انتخاب‌شده'}`;list.append(item);
+    }
+    if(first){const earlier=document.createElement('li');earlier.className='recording-older';earlier.textContent=`${first} مرحلهٔ پیشین در فهرست کامل بازبینی می‌شوند.`;list.prepend(earlier);}
+  }
+  const selected=$('recordTabs').querySelectorAll('input[type="checkbox"]:checked').length;
+  $('scan').disabled=isActive;$('recordGrant').disabled=isActive||!selected;
+  $('recordStart').disabled=isActive||!selected;$('recordStop').disabled=!isActive;
+  for(const input of $('recordTabs').querySelectorAll('input[type="checkbox"]'))input.disabled=isActive;
+}
+chrome.storage.onChanged.addListener((changes,area)=>{
+  if(area==='session'&&Object.hasOwn(changes,'recording'))renderRecordingState(changes.recording.newValue);
+});
+async function restoreRecordingState(){const {recording}=await chrome.storage.session.get('recording');renderRecordingState(recording);}
 async function nativeCall(command,payload={}){const r=await message({type:'nativeCall',command,payload});return r.result;}
 async function refreshDesktop(){const {workflows=[]}=await nativeCall('LIST_WORKFLOWS');if(!Array.isArray(workflows))throw Error('پاسخ فهرست دسکتاپ نامعتبر است');const select=$('desktopLibrary');select.replaceChildren(new Option(workflows.length?'انتخاب فرایند دسکتاپ':'کتابخانه خالی است',''));for(const item of workflows){if(typeof item.id==='string'&&typeof item.name==='string')select.append(new Option(item.name,item.id));}return workflows.length;}
 async function checkNative(){try{const {status}=await message({type:'nativeStatus'});$('nativeStatus').textContent='متصل · نسخهٔ پروتکل '+status.protocolVersion+' · '+status.workflowCount+' فرایند دسکتاپ';}catch(e){$('nativeStatus').textContent='قطع · '+e.message+' · شناسهٔ افزونه را در برنامهٔ Windows ثبت کنید.';}}
@@ -137,7 +166,11 @@ function renderFields(card,step,stepPath){
   }
   if(step.kind==='click'||step.kind==='uploadImage'){
     textControl(fields,'انتخابگر',step.selector,value=>commitWorkflow(w=>setAt(w,stepPath.concat('selector'),value)),{dir:'ltr'});
-    if(step.kind==='click')conditionEditor(fields,stepPath,'post','شرط تأیید نتیجه');
+    if(step.kind==='click'){
+      const help=document.createElement('p');help.className='condition-help';
+      help.textContent='شرطی انتخاب کنید که پیش از کلیک برقرار نباشد و پس از موفقیت برقرار شود؛ مثلاً نمایش یک پیامِ یکتا. اگر نتیجه مبهم بماند، کلیک خودکار تکرار نمی‌شود.';
+      fields.append(help);conditionEditor(fields,stepPath,'post','شرط تأیید نتیجه');
+    }
     else{
       textControl(fields,'نام تصویر',step.file,value=>commitWorkflow(w=>setAt(w,stepPath.concat('file'),value)),{dir:'ltr'});
       conditionEditor(fields,stepPath,'post','شرط تأیید بارگذاری');
@@ -164,9 +197,25 @@ function insertPalette(listPath,kind,index){
 }
 function renderCanvas(){
   const root=$('steps');root.replaceChildren();
-  try{const w=editorWorkflow();if(!Array.isArray(w.steps)||!w.tabs||typeof w.tabs!=='object')throw Error('تب‌ها و فهرست مراحل لازم است');root.append(renderList(['steps'],w));}
-  catch(e){root.replaceChildren();const note=document.createElement('p');note.className='canvas-error';note.textContent='ساختار JSON معتبر نیست؛ ابتدا خطا را اصلاح کنید. '+e.message;root.append(note);}
+  try{
+    const w=editorWorkflow();if(!Array.isArray(w.steps)||!w.tabs||typeof w.tabs!=='object')throw Error('تب‌ها و فهرست مراحل لازم است');
+    root.append(renderList(['steps'],w));
+    const missing=findIncompleteClicks(w.steps).length,summary=$('workflowReadiness');
+    summary.dataset.state=missing?'needs-review':'review';
+    summary.textContent=missing?`${missing} کلیک برای بازپخش به شرط نتیجه نیاز دارد؛ مرحله را باز کنید و نتیجهٔ قابل مشاهده را مشخص کنید.`:`${countWorkflowSteps(w.steps)} مرحله در Canvas است. پیش از اجرا، شرط‌ها و ورودی‌ها را بازبینی کنید.`;
+  }
+  catch(e){root.replaceChildren();const note=document.createElement('p');note.className='canvas-error';note.textContent='ساختار JSON معتبر نیست؛ ابتدا خطا را اصلاح کنید. '+e.message;root.append(note);$('workflowReadiness').dataset.state='invalid';$('workflowReadiness').textContent='پیش‌نویس هنوز قابل اعتبارسنجی نیست.';}
 }
+function findIncompleteClicks(steps,path=['steps'],found=[]){
+  if(!Array.isArray(steps))return found;
+  steps.forEach((step,index)=>{
+    const current=path.concat(index);
+    if(step?.kind==='click'&&(!step.post||typeof step.post.selector!=='string'||!step.post.selector.trim()))found.push(current);
+    if(step?.kind==='foreach')findIncompleteClicks(step.steps,current.concat('steps'),found);
+    if(step?.kind==='if'){findIncompleteClicks(step.then,current.concat('then'),found);findIncompleteClicks(step.else,current.concat('else'),found);}
+  });return found;
+}
+function countWorkflowSteps(steps){return Array.isArray(steps)?steps.reduce((n,step)=>n+1+(step?.kind==='foreach'?countWorkflowSteps(step.steps):step?.kind==='if'?countWorkflowSteps(step.then)+countWorkflowSteps(step.else):0),0):0;}
 function renderToolbox(){
   const root=$('toolbox');root.replaceChildren();
   for(const kind of kinds){
@@ -192,7 +241,12 @@ function renderList(listPath,workflow){
     const down=document.createElement('button');down.type='button';down.className='small-action';down.textContent='پایین';down.disabled=index===list.length-1;down.addEventListener('click',()=>commitWorkflow(w=>{const xs=getAt(w,listPath);[xs[index],xs[index+1]]=[xs[index+1],xs[index]];}));
     const duplicate=document.createElement('button');duplicate.type='button';duplicate.className='small-action';duplicate.textContent='تکثیر';duplicate.addEventListener('click',()=>commitWorkflow(w=>getAt(w,listPath).splice(index+1,0,clone(getAt(w,path)))));
     const remove=document.createElement('button');remove.type='button';remove.className='small-action danger-action';remove.textContent='حذف';remove.disabled=listPath.length===1&&list.length===1;remove.addEventListener('click',()=>commitWorkflow(w=>getAt(w,listPath).splice(index,1)));
-    controls.append(up,down,duplicate,remove);heading.append(handle,title,controls);card.append(heading);renderFields(card,step,path);
+    controls.append(up,down,duplicate,remove);
+    if(step.kind==='click'&&(!step.post?.selector||!step.post.selector.trim())){
+      const badge=document.createElement('span');badge.className='step-status needs-review';badge.textContent='نیازمند شرط نتیجه';
+      heading.append(handle,title,badge,controls);
+    }else heading.append(handle,title,controls);
+    card.append(heading);renderFields(card,step,path);
     if(step.kind==='foreach')card.append(renderList(path.concat('steps'),workflow));
     if(step.kind==='if'){const thenTitle=document.createElement('h4');thenTitle.textContent='اگر برقرار بود';card.append(thenTitle,renderList(path.concat('then'),workflow));const elseTitle=document.createElement('h4');elseTitle.textContent='در غیر این صورت';card.append(elseTitle,renderList(path.concat('else'),workflow));}
     section.append(card);
@@ -233,12 +287,26 @@ bind('remove',async()=>{idle();const n=$('library').value;if(n&&confirm('حذف 
 bind('export',()=>downloadJSON(parse(),'autoyar-workflow.json'));
 $('import').addEventListener('change',async()=>{try{idle();const f=$('import').files[0];if(!f||f.size>1000000)throw Error('فایل نامعتبر یا بزرگ است');setWorkflow(JSON.parse(await f.text()));setStatus('فرایند وارد شد؛ پیش از اجرا بازبینی کنید.');}catch(e){setStatus(e.message);}finally{$('import').value='';}});
 $('csv').addEventListener('change',async()=>{try{idle();const f=$('csv').files[0];if(!f||f.size>1000000)throw Error('فایل نامعتبر');const rows=(await f.text()).replace(/^\uFEFF/,'').split(/\r?\n/).map(x=>x.trim()).filter(Boolean);if(rows.length>5000||rows.some(x=>x.includes(',')||x.includes('"')))throw Error('CSV تک‌ستونه بدون عنوان و نقل‌قول لازم است');const data=JSON.parse($('inputs').value);data.items=rows;$('inputs').value=JSON.stringify(data,null,2);setStatus(rows.length+' رکورد وارد شد (در حافظه).');}catch(e){setStatus(e.message);}finally{$('csv').value='';}});
-bind('scan',async()=>{idle();const root=$('recordTabs');root.replaceChildren();for(const t of await chrome.tabs.query({})){let origin;try{origin=originOf(t.url);}catch{continue;}const l=document.createElement('label'),c=document.createElement('input');c.type='checkbox';c.dataset.id=t.id;c.dataset.origin=origin;l.append(c,document.createTextNode(' '+origin+' · Tab '+t.id));root.append(l);}});
+bind('scan',async()=>{idle();const root=$('recordTabs');root.replaceChildren();for(const t of await chrome.tabs.query({})){let origin;try{origin=originOf(t.url);}catch{continue;}const l=document.createElement('label'),c=document.createElement('input');c.type='checkbox';c.dataset.id=t.id;c.dataset.origin=origin;l.append(c,document.createTextNode(' '+origin+' · Tab '+t.id));root.append(l);}renderRecordingState(activeRecording);});
 const checked=()=>[...$('recordTabs').querySelectorAll('input:checked')];
+$('recordTabs').addEventListener('change',()=>renderRecordingState(activeRecording));
 $('recordGrant').addEventListener('click',()=>{try{idle();const origins=[...new Set(checked().map(c=>pattern(c.dataset.origin)))];if(!origins.length)throw Error('تب انتخاب کنید');chrome.permissions.request({origins}).then(ok=>setStatus(ok?'مجوز داده شد':'مجوز رد شد'),e=>setStatus(e.message));}catch(e){setStatus(e.message);}});
-bind('recordStart',async()=>{idle();const ids=Object.fromEntries(checked().map((c,i)=>['tab'+(i+1),Number(c.dataset.id)]));await message({type:'recordStart',ids});setStatus('ضبط فعال است؛ در تب‌های انتخاب‌شده عملیات انجام دهید.');});
-bind('recordStop',async()=>{idle();const {recording:r}=await message({type:'recordStop'});if(!r?.steps.length)throw Error('مرحله‌ای ضبط نشده');setDraftWorkflow({version:2,name:'ضبط جدید',tabs:Object.fromEntries(Object.values(r.tabs).map(t=>[t.alias,t.origin])),steps:r.steps},true);setStatus('ضبط پایان یافت. شرط نتیجهٔ کلیک‌ها را تکمیل کنید؛ تا آن زمان اعتبارسنجی/اجرا غیرفعال می‌ماند.');});
-bind('prepare',async()=>{idle();prepared=null;$('tabs').replaceChildren();const w=parse();const all=await chrome.tabs.query({});for(const [alias,origin] of Object.entries(w.tabs)){const l=document.createElement('label');l.textContent=alias+' — '+origin;const select=document.createElement('select');select.dataset.alias=alias;select.append(new Option('انتخاب تب',''));for(const t of all){try{if(originOf(t.url)!==origin)continue;}catch{continue;}select.append(new Option('Tab '+t.id,String(t.id)));}if(select.options.length===2)select.selectedIndex=1;l.append(select);$('tabs').append(l);}prepared=$('workflow').value;setStatus('ساختار معتبر؛ تب‌ها و مجوزها را تعیین کنید.');});
+bind('recordStart',async()=>{idle();const ids=Object.fromEntries(checked().map((c,i)=>['tab'+(i+1),Number(c.dataset.id)]));await message({type:'recordStart',ids});await restoreRecordingState();setStatus('ضبط فعال است؛ در تب‌های انتخاب‌شده عملیات انجام دهید.');});
+bind('recordStop',async()=>{idle();const {recording:r}=await message({type:'recordStop'});await restoreRecordingState();if(!r?.steps.length)throw Error('مرحله‌ای ضبط نشده؛ نشست پایان یافت و می‌توانید دوباره ضبط کنید.');setDraftWorkflow({version:2,name:'ضبط جدید',tabs:Object.fromEntries(Object.values(r.tabs).map(t=>[t.alias,t.origin])),steps:r.steps},true);setStatus('ضبط پایان یافت. کلیک‌های نیازمند شرط نتیجه در Canvas مشخص شده‌اند.');});
+bind('prepare',async()=>{
+  idle();prepared=null;$('tabs').replaceChildren();let w;
+  try{w=parse();}catch(e){
+    let raw;try{raw=editorWorkflow();}catch{throw e;}
+    const missing=findIncompleteClicks(raw.steps);
+    if(missing.length){
+      const cardPath=JSON.stringify(missing[0]),card=[...$('steps').querySelectorAll('.canvas-step')].find(x=>x.dataset.stepPath===cardPath);
+      setStatus('این کلیک هنوز شرط نتیجه ندارد. نتیجه‌ای یکتا را مشخص کنید که پیش از کلیک برقرار نباشد.');
+      card?.querySelector('.canvas-condition input')?.focus();return;
+    }
+    throw e;
+  }
+  const all=await chrome.tabs.query({});for(const [alias,origin] of Object.entries(w.tabs)){const l=document.createElement('label');l.textContent=alias+' — '+origin;const select=document.createElement('select');select.dataset.alias=alias;select.append(new Option('انتخاب تب',''));for(const t of all){try{if(originOf(t.url)!==origin)continue;}catch{continue;}select.append(new Option('Tab '+t.id,String(t.id)));}if(select.options.length===2)select.selectedIndex=1;l.append(select);$('tabs').append(l);}prepared=$('workflow').value;setStatus('ساختار معتبر؛ تب‌ها و مجوزها را تعیین کنید.');
+});
 $('grant').addEventListener('click',()=>{try{idle();const w=parse();chrome.permissions.request({origins:[...new Set(Object.values(w.tabs).map(pattern))]}).then(ok=>setStatus(ok?'مجوزها دریافت شدند':'مجوز رد شد'),e=>setStatus(e.message));}catch(e){setStatus(e.message);}});
 bind('stop',async()=>{await message({type:'workflowStop'});setStatus('توقف به اجرای پس‌زمینه درخواست شد؛ نتیجهٔ عملیات جاری را بررسی کنید.');});
 bind('history',async()=>{const h=(await chrome.storage.local.get('history')).history||[];$('report').textContent=h.map(x=>new Date(x.at).toLocaleString('fa-IR')+' · '+x.state+' · '+x.operations+' عملیات').join('\n')||'بدون سابقه';});
@@ -253,4 +321,4 @@ bind('run',async()=>{
 
 $('workflow').value=JSON.stringify(example,null,2);
 lastValidSnapshot=JSON.stringify(validateWorkflow(example));
-renderToolbox();renderCanvas();loadLibrary().catch(e=>setStatus(e.message));restoreRunJournal().catch(e=>setStatus(e.message));checkNative();
+renderToolbox();renderCanvas();loadLibrary().catch(e=>setStatus(e.message));restoreRunJournal().catch(e=>setStatus(e.message));restoreRecordingState().catch(e=>setStatus(e.message));checkNative();
