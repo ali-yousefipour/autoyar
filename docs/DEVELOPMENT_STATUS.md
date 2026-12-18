@@ -22,7 +22,7 @@
 | نصب Chrome | PARTIAL | Load unpacked دستی؛ Chrome Web Store، CRX و سیاست سازمانی آماده نیستند. |
 | بستهٔ سازمانی | PARTIAL | Windows workflow آرشیو ارزیابی شامل extension و راهنما می‌سازد؛ CRX امضاشده، ID ثابت و نصب اجباری ارائه نمی‌شود. |
 | آزمون مرورگر | VERIFIED / BLOCKED | E2E افزونه روی Chromium همراه Playwright موفق؛ اجرای Service Worker در Chrome نصب‌شده در این محیط شروع نشد. |
-| کامپایل Windows x64 | VERIFIED (PR CI) | Windows Build در PR #17 روی head `05ec5abc5a146ef27c2ce380ad6870a41421ef34` موفق شد؛ bindings، `go test`/`vet`، executable، pipe PING و استخراج آزمایشی Setup/Portable تأیید شدند. [Artifact موقت CI](https://github.com/ali-yousefipour/autoyar/actions/runs/50218804880/artifacts/17191792709) unsigned است و Go روی این ماشین نصب نیست. |
+| کامپایل Windows x64 | VERIFIED (PR CI) | Windows Build در PR #17 روی head `f262ef4851bd51e0d2609638398086deea7b2b05` موفق شد؛ bindings، `go test`/`vet`، executable، pipe PING و استخراج آزمایشی Setup/Portable تأیید شدند. [Artifact موقت CI](https://github.com/ali-yousefipour/autoyar/actions/runs/50219392372/artifacts/17191279199) unsigned است و Go روی این ماشین نصب نیست. |
 | امضای دیجیتال | BLOCKED | فایل‌های EXE نسخهٔ `0.5.0` unsigned منتشر شدند؛ گواهی و کلید معتبر Authenticode ارائه نشده است. |
 | CI و Release | VERIFIED (PR CI) / PARTIAL | همهٔ checkهای PR #17 (CI، Chromium، Windows Build، secret scan و CodeQL) روی head بالا موفق‌اند. Release قبلی `v0.5.0` تغییرهای این بازطراحی را ندارد؛ انتشار `v0.6.0` و آزمون مجدد روی `main` هنوز انجام نشده‌اند. قابلیت‌های عملیاتی این جدول همچنان ناقص‌اند. |
 | مستندات و ممیزی secret | VERIFIED | وضعیت مستند و الگوهای کلید/token/کد ملی روی checkout بررسی شدند؛ matchی پیدا نشد. |
