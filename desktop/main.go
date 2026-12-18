@@ -17,7 +17,7 @@ import (
 	"github.com/ali-yousefipour/autoyar/desktop/nativehost"
 )
 
-const version = "0.5.0"
+const version = "0.6.0"
 const extensionFolder = "extension-0.3.0"
 
 // Keep this unpacked location stable during the v0.3 to v0.4 upgrade so the
@@ -90,10 +90,17 @@ func main() {
 		}
 		return
 	}
-	if err := run(); err != nil {
-		fmt.Fprintln(os.Stderr, err)
-		fmt.Println("Press Enter to close")
-		fmt.Scanln()
+	if hasArg("--extract") || hasArg("--console") {
+		if err := run(); err != nil {
+			fmt.Fprintln(os.Stderr, err)
+			fmt.Println("Press Enter to close")
+			fmt.Scanln()
+			os.Exit(1)
+		}
+		return
+	}
+	if err := runDesktopGUI(); err != nil {
+		showStartupError(err)
 		os.Exit(1)
 	}
 }
@@ -189,29 +196,46 @@ func registerNativeHost(extensionID string) (string, error) {
 	if runtime.GOOS != "windows" {
 		return "", fmt.Errorf("registry integration is only available on Windows")
 	}
+	nativeHostOperationMu.Lock()
+	defer nativeHostOperationMu.Unlock()
+	if record, _ := reconcileNativeHostOperation(); record.State == "intent" || record.State == "uncertain" {
+		return "", fmt.Errorf("previous Native Messaging operation is uncertain; check its status before trying again")
+	}
+	if err := validateNativeHostRegistryTarget(true); err != nil {
+		return "", fmt.Errorf("check existing Native Messaging registration before update: %w", err)
+	}
+	if err := writeNativeHostOperation("register", extensionID, "intent"); err != nil {
+		return "", fmt.Errorf("record Native Messaging registration intent: %w", err)
+	}
+	preparationFailed := func(err error) (string, error) {
+		if journalErr := writeNativeHostOperation("register", extensionID, "failed"); journalErr != nil {
+			return "", fmt.Errorf("%w; record failed operation: %v", err, journalErr)
+		}
+		return "", err
+	}
 	base, err := os.UserConfigDir()
 	if err != nil {
-		return "", err
+		return preparationFailed(err)
 	}
 	baseInfo, err := os.Lstat(base)
 	if err != nil || !baseInfo.IsDir() || baseInfo.Mode()&os.ModeSymlink != 0 {
-		return "", fmt.Errorf("user configuration path must be a real directory")
+		return preparationFailed(fmt.Errorf("user configuration path must be a real directory"))
 	}
 	root := filepath.Join(base, "AutoYar")
 	if err := ensureRealDirectory(root); err != nil {
-		return "", err
+		return preparationFailed(err)
 	}
 	directory := filepath.Join(root, "native-host")
 	if err := ensureRealDirectory(directory); err != nil {
-		return "", err
+		return preparationFailed(err)
 	}
 	source, err := os.Executable()
 	if err != nil {
-		return "", err
+		return preparationFailed(err)
 	}
 	destination, err := copyExecutable(source, directory)
 	if err != nil {
-		return "", err
+		return preparationFailed(err)
 	}
 	manifestPath := filepath.Join(directory, "com.autoyar.native.json")
 	manifest := registeredHostManifest{
@@ -223,15 +247,19 @@ func registerNativeHost(extensionID string) (string, error) {
 	}
 	data, err := json.MarshalIndent(manifest, "", "  ")
 	if err != nil {
-		return "", err
+		return preparationFailed(err)
 	}
 	if err := writeAtomicFile(manifestPath, append(data, '\n'), 0600); err != nil {
-		return "", err
+		return preparationFailed(err)
 	}
 	key := `HKCU\Software\Google\Chrome\NativeMessagingHosts\com.autoyar.native`
 	command := exec.Command("reg.exe", "add", key, "/ve", "/t", "REG_SZ", "/d", manifestPath, "/f")
 	if output, err := command.CombinedOutput(); err != nil {
+		_ = writeNativeHostOperation("register", extensionID, "uncertain")
 		return "", fmt.Errorf("register Chrome host: %w: %s", err, strings.TrimSpace(string(output)))
+	}
+	if err := writeNativeHostOperation("register", extensionID, "complete"); err != nil {
+		return "", fmt.Errorf("Chrome registration succeeded but its status could not be saved: %w", err)
 	}
 	return manifestPath, nil
 }
@@ -240,15 +268,17 @@ func registeredStudioURL() (string, error) {
 	if runtime.GOOS != "windows" {
 		return "", fmt.Errorf("Native Messaging registration is only available on Windows")
 	}
-	key := `HKCU\Software\Google\Chrome\NativeMessagingHosts\com.autoyar.native`
-	if output, err := exec.Command("reg.exe", "query", key, "/ve").CombinedOutput(); err != nil {
-		return "", fmt.Errorf("Native Messaging host is not registered: %s", strings.TrimSpace(string(output)))
+	registryPath, err := nativeHostRegistryManifestPath()
+	if err != nil {
+		return "", fmt.Errorf("Native Messaging host is not registered: %w", err)
 	}
-	base, err := os.UserConfigDir()
+	manifestPath, err := expectedNativeHostManifestPath()
 	if err != nil {
 		return "", err
 	}
-	manifestPath := filepath.Join(base, "AutoYar", "native-host", "com.autoyar.native.json")
+	if !sameNativeHostPath(registryPath, manifestPath) {
+		return "", fmt.Errorf("Chrome Native Messaging points to a different manifest")
+	}
 	return studioURLFromManifest(manifestPath)
 }
 
@@ -360,10 +390,25 @@ func unregisterNativeHost() error {
 	if runtime.GOOS != "windows" {
 		return fmt.Errorf("registry integration is only available on Windows")
 	}
+	nativeHostOperationMu.Lock()
+	defer nativeHostOperationMu.Unlock()
+	if record, _ := reconcileNativeHostOperation(); record.State == "intent" || record.State == "uncertain" {
+		return fmt.Errorf("previous Native Messaging operation is uncertain; check its status before trying again")
+	}
+	if err := validateNativeHostRegistryTarget(false); err != nil {
+		return fmt.Errorf("refuse to remove an unverified Native Messaging registration: %w", err)
+	}
+	if err := writeNativeHostOperation("unregister", "", "intent"); err != nil {
+		return fmt.Errorf("record Native Messaging removal intent: %w", err)
+	}
 	key := `HKCU\Software\Google\Chrome\NativeMessagingHosts\com.autoyar.native`
 	command := exec.Command("reg.exe", "delete", key, "/f")
 	if output, err := command.CombinedOutput(); err != nil {
+		_ = writeNativeHostOperation("unregister", "", "uncertain")
 		return fmt.Errorf("remove Chrome host registration: %w: %s", err, strings.TrimSpace(string(output)))
+	}
+	if err := writeNativeHostOperation("unregister", "", "complete"); err != nil {
+		return fmt.Errorf("Chrome registration was removed but its status could not be saved: %w", err)
 	}
 	return nil
 }

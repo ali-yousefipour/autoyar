@@ -21,7 +21,7 @@ python tests/browser_test.py
 
 `browser_test.py` به‌طور موقت extension را در profile جدا کپی می‌کند و دو origin localhost ساختگی را از پیش مجاز می‌کند. این manifest داخل بستهٔ release نیست.
 
-## راه‌انداز Windows x64
+## برنامهٔ Windows x64
 
 فایل‌های `desktop/extension/` باید با `extension/` یکسان باشند. نسخهٔ Go در `desktop/go.mod` pin شده است. در PowerShell:
 
@@ -29,7 +29,7 @@ python tests/browser_test.py
 ./scripts/build-windows.ps1
 ```
 
-اسکریپت اول همسانی bundle تعبیه‌شده را بررسی می‌کند، سپس Setup و Portable EXE را build و در `%APPDATA%` موقت smoke-test می‌کند. portable smoke test فایل‌ها را کنار executable استخراج می‌کند. این خروجی راه‌انداز **کنسولی** است، نه برنامهٔ GUI. build موفق به‌تنهایی آزمون Chrome یا Windows UI نیست.
+اسکریپت ابتدا همسانی bundle تعبیه‌شده را بررسی می‌کند، Wails CLI نسخهٔ 3.1.0 و bindingهای Go→JavaScript را می‌سازد، سپس test/vet و GUI executable تولید می‌کند. یک smoke test با origin و پیام PING ساختگی کانال stdio Native Messaging را روی همان executable بررسی می‌کند؛ Registry واقعی تغییر نمی‌کند. Setup و Portable EXE نیز در `%APPDATA%` موقت استخراج و hash-check می‌شوند. CI کامپایل و DOM رابط را بررسی می‌کند، اما موفقیت build به‌تنهایی نمایش پنجرهٔ WebView2 یا اتصال Chrome واقعی را ثابت نمی‌کند.
 
 ## خروجی Release
 

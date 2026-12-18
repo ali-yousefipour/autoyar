@@ -1,5 +1,13 @@
 # گزارش آزمون AutoYar
 
+## بازطراحی رابط v0.6.0 — اعتبارسنجی محلی، پیش از Windows CI
+
+- Studio افزونه به مسیر ضبط/بازبینی/بازپخش/وضعیت مرتب شد؛ برنامهٔ Windows پنجرهٔ راه‌اندازی/اتصال/عیب‌یابی با Wails/WebView2 دارد. runner و recorder قابلیت عملیاتی تازه نگرفته‌اند.
+- `node --test tests/*.test.mjs`: ۴۱ موفق، ۰ ناموفق. `python tests/dom_test.py`: سه گروه سناریو موفق. `python tests/browser_test.py`: موفق در Chromium همراه Playwright؛ علاوه بر workflowهای synthetic افزونه، راهبری/وضعیت/ثبت و حذف اتصال در رابط Windows با bridge ساختگی بررسی شد.
+- E2E فونت محلی را در هر دو رابط بارگذاری‌شده بررسی کرد. Studio در عرض‌های ۳۹۰ و ۴۴۰ پیکسل و برنامه در ۸۶۰ و ۱۱۸۰ پیکسل سرریز افقی نداشت. صفحه‌های بررسی‌شده از fixture/شناسهٔ مصنوعی استفاده کردند.
+- `scripts/build-windows.ps1` با PowerShell AST parse شد؛ همهٔ ۲۰ فایل ریشهٔ `extension/` و `desktop/extension/` SHA-256 یکسان‌اند. دو نسخهٔ font asset نیز hash `4E3FA217D38FDAFC1FEA4414CEB58CA5E662CF0AB5FA735A8C8C20E8B42CAD92` دارند.
+- Go روی ماشین محلی نصب نیست؛ Wails bindings، `go test`/`vet`، Windows GUI link، stdio smoke test و بسته‌های Setup/Portable تا اجرای Windows CI تأییدشده نیستند. پنجرهٔ واقعی WebView2 و Chrome نصب‌شده آزمایش نشده‌اند.
+
 ## توسعهٔ پس از tag v0.5.0 — اجرای پس‌زمینه
 
 - اجرای v2 از Studio به Service Worker منتقل شد. آزمون Chromium همراه Playwright با صفحهٔ synthetic تأیید کرد بستن Studio هنگام `wait` اجرای workflow را متوقف نمی‌کند و گزارش `completed` پس از بازکردن Studio دیده می‌شود.

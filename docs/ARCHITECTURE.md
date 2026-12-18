@@ -6,8 +6,8 @@
 Chrome Manifest V3
 ├── worker.mjs             دروازهٔ پیام، ضبط و اجرای پس‌زمینهٔ workflow v2
 ├── panel.html / panel.mjs سازگاری workflow تک‌دامنهٔ v1
-├── studio.html / studio.mjs Canvas بصری، JSON پیشرفته و workflow نسخهٔ ۲
-├── studio.css              چیدمان RTL و کنترل‌های Canvas
+├── studio.html / studio.mjs مسیر ضبط، بازبینی، بازپخش و گزارش workflow نسخهٔ ۲
+├── studio.css              طراحی RTL واکنش‌گرا و کنترل‌های Canvas
 ├── content.js             recorder و runner محدود v1
 ├── recorder.js            ثبت رویداد برای v2
 ├── runner-v2.mjs          schema، interpreter، scope، journal و بودجهٔ عملیات
@@ -40,7 +40,9 @@ Manifest مجوزهای `storage`, `scripting`, `tabs`, `sidePanel`, `downloads`
 
 ## Windows companion و Native Messaging
 
-`desktop/main.go` فایل‌های `desktop/extension/*` را embed می‌کند، در پوشهٔ تنظیمات کاربر مستقر می‌کند و راهنمای متنی برای Load unpacked می‌دهد. در صورت انتخاب صریح کاربر، Native Host نسخه‌دار را کنار manifest کپی و کلید HKCU Chrome را ثبت/حذف می‌کند. `desktop/nativehost` framing و فرمان‌ها را مدیریت می‌کند و فقط workflow v2 را زیر `%APPDATA%\AutoYar\workflows` نگه می‌دارد. Studio با Native Messaging وضعیت و کتابخانهٔ دسکتاپ را می‌خواند و workflow را به‌صورت صریح وارد/صادر می‌کند. این هنوز راه‌انداز کنسولی است؛ UI بومی، updater، scheduler و اجرای workflow از Desktop وجود ندارد.
+`desktop/main.go` فایل‌های `desktop/extension/*` را embed می‌کند، در پوشهٔ تنظیمات کاربر مستقر می‌کند و پنجرهٔ فارسی Wails/WebView2 را بالا می‌آورد. `DesktopService` فقط وضعیت محلی را می‌خواند، Chrome/پوشهٔ افزونه را باز می‌کند و به کاربر اجازه می‌دهد ثبت HKCU میزبان را مدیریت کند. UI به JavaScript bridge محدود Wails متصل است. ضبط، designer و اجرای workflow در Desktop پیاده نشده‌اند.
+
+در صورت انتخاب صریح کاربر، ابتدا intent ثبت یا حذف در `%APPDATA%\AutoYar\native-host-operation.json` ذخیره می‌شود؛ بعد فایل‌های میزبان و کلید HKCU Chrome تغییر می‌کنند. Windows Registry از API ویندوز خوانده می‌شود و مسیر manifest با مسیر AutoYar تطبیق داده می‌شود. اگر نتیجه مبهم باشد، وضعیت `uncertain` می‌ماند و عملیات تکرار خودکار ندارد؛ کلید دارای مسیر دیگری `conflict` محسوب می‌شود. `desktop/nativehost` framing و فرمان‌ها را مدیریت می‌کند و فقط workflow v2 را زیر `%APPDATA%\AutoYar\workflows` نگه می‌دارد. Studio با Native Messaging وضعیت و کتابخانهٔ دسکتاپ را می‌خواند و workflow را به‌صورت صریح وارد/صادر می‌کند. build ویندوز bindingهای Wails را تولید می‌کند و smoke test بسته، کانال stdio میزبان GUI را با پیام ساختگی بررسی می‌کند. updater، scheduler و اجرای workflow از Desktop وجود ندارند.
 
 ## مرزهای معماری که هنوز وجود ندارند
 

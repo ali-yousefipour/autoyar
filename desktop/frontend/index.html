@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <title>اتوماسیون‌یار</title>
+    <link rel="preload" href="./vazirmatn-variable.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="./app.css">
+    <script type="module" src="./app.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#pageContent">رفتن به محتوای اصلی</a>
+    <header class="topbar">
+      <a class="wordmark" href="#home" aria-label="اتوماسیون‌یار، خانه">
+        <span class="wordmark-title">اتوماسیون‌یار</span>
+        <span class="wordmark-subtitle">راهنمای راه‌اندازی و اتصال</span>
+      </a>
+      <div class="topbar-actions">
+        <span class="app-version" id="appVersion">در حال بررسی نسخه</span>
+        <button id="themeToggle" class="quiet-button" type="button" aria-pressed="false">حالت تیره</button>
+      </div>
+    </header>
+
+    <div class="app-shell">
+      <aside class="side-rail" aria-label="بخش‌های برنامه">
+        <nav class="primary-nav">
+          <button type="button" data-page="home" aria-current="page">خانه</button>
+          <button type="button" data-page="setup">راه‌اندازی افزونه</button>
+          <button type="button" data-page="help">عیب‌یابی</button>
+        </nav>
+        <p class="rail-note">ضبط و بازپخش گردش‌کارها در Studio افزونه انجام می‌شود.</p>
+      </aside>
+
+      <main id="pageContent" class="page-content" tabindex="-1">
+        <section id="page-home" class="page" aria-labelledby="homeTitle">
+          <div class="page-heading">
+            <h1 id="homeTitle" tabindex="-1">ضبط، بازبینی و بازپخش</h1>
+            <p>فرایند را در افزونه ضبط کنید، مرحله‌ها را بازبینی کنید و هر بار با ورودی مناسب دوباره اجرا کنید.</p>
+          </div>
+
+          <div class="daily-flow" aria-label="مسیر روزانه در Studio افزونه">
+            <div class="flow-step">
+              <span class="flow-index">۱</span>
+              <div><h2>ضبط</h2><p>تب‌های مجاز را انتخاب کنید و فرایند را انجام دهید.</p></div>
+            </div>
+            <div class="flow-step">
+              <span class="flow-index">۲</span>
+              <div><h2>بازبینی</h2><p>مرحله‌ها و شرط نتیجه را پیش از اجرا کامل کنید.</p></div>
+            </div>
+            <div class="flow-step">
+              <span class="flow-index">۳</span>
+              <div><h2>بازپخش</h2><p>ورودی موقت را بدهید و اجرای فرایند را پیگیری کنید.</p></div>
+            </div>
+          </div>
+
+          <div class="next-action">
+            <div>
+              <h2 id="nextActionTitle">برای شروع، افزونه را در Chrome باز کنید</h2>
+              <p id="nextActionCopy">وضعیت نصب و اتصال هنگام بازشدن برنامه بررسی می‌شود.</p>
+            </div>
+            <button id="openStudio" class="primary-button" type="button" disabled>باز کردن Studio در Chrome</button>
+            <button id="openChromeExtensions" class="secondary-button" type="button" disabled>باز کردن تنظیمات افزونه‌های Chrome</button>
+          </div>
+
+          <section class="status-section" aria-labelledby="statusTitle">
+            <div class="section-heading">
+              <h2 id="statusTitle">وضعیت اجزا</h2>
+              <button id="refreshStatus" class="text-button" type="button">بررسی دوباره</button>
+            </div>
+            <dl class="status-list">
+              <div class="status-row"><dt>Google Chrome</dt><dd id="chromeStatus" aria-live="polite">در حال بررسی</dd></div>
+              <div class="status-row"><dt>فایل‌های افزونه</dt><dd id="extensionStatus" aria-live="polite">در حال بررسی</dd></div>
+              <div class="status-row"><dt>ثبت میزبان Native Messaging</dt><dd id="hostStatus" aria-live="polite">در حال بررسی</dd></div>
+              <div class="status-row"><dt>کتابخانهٔ محلی</dt><dd id="libraryStatus" aria-live="polite">در حال بررسی</dd></div>
+            </dl>
+          </section>
+
+          <p id="appStatus" class="app-status" role="status" aria-live="polite">در حال خواندن وضعیت برنامه…</p>
+        </section>
+
+        <section id="page-setup" class="page" aria-labelledby="setupTitle" hidden>
+          <div class="page-heading">
+            <h1 id="setupTitle" tabindex="-1">راه‌اندازی افزونه</h1>
+            <p>AutoYar فقط به صفحه‌هایی دسترسی می‌گیرد که کاربر انتخاب می‌کند و مجوزشان را می‌دهد.</p>
+          </div>
+
+          <ol class="setup-steps">
+            <li><div><h2>Chrome را باز کنید</h2><p>تنظیمات افزونه‌ها را باز کنید و حالت توسعه‌دهنده را روشن کنید.</p><button id="setupOpenChrome" class="secondary-button" type="button" disabled>باز کردن تنظیمات افزونه‌های Chrome</button></div></li>
+            <li><div><h2>پوشهٔ افزونه را بارگذاری کنید</h2><p>گزینهٔ «بارگذاری افزونهٔ بسته‌بندی‌نشده» را بزنید و این پوشه را انتخاب کنید:</p><div class="path-row"><input id="extensionPath" type="text" readonly aria-label="مسیر پوشهٔ افزونه"><button id="openExtensionFolder" class="text-button" type="button">باز کردن پوشه</button></div></div></li>
+            <li><div><h2>Studio را باز کنید</h2><p>پس از بارگذاری افزونه، آیکن AutoYar را در Chrome بزنید. Studio کنار صفحه باز می‌شود.</p><button id="setupOpenStudio" class="secondary-button" type="button" disabled>باز کردن مستقیم Studio</button></div></li>
+          </ol>
+
+          <section class="connection-section" aria-labelledby="connectionTitle">
+            <div class="section-heading">
+              <div><h2 id="connectionTitle">اتصال کتابخانهٔ دسکتاپ</h2><p>این اتصال برای خواندن و ذخیرهٔ گردش‌کارها در کتابخانهٔ محلی است؛ اجرای فرایند همچنان در افزونه انجام می‌شود.</p></div>
+            </div>
+            <label for="extensionId">شناسهٔ افزونه در Chrome</label>
+            <p class="field-help" id="extensionIdHelp">شناسه را از کارت AutoYar در chrome://extensions کپی کنید. شناسه ۳۲ نویسه دارد.</p>
+            <div class="registration-row">
+              <input id="extensionId" type="text" inputmode="latin" dir="ltr" autocomplete="off" spellcheck="false" aria-describedby="extensionIdHelp" maxlength="32">
+              <button id="registerHost" class="primary-button" type="button" disabled>ثبت اتصال</button>
+            </div>
+            <div class="connection-actions">
+              <button id="unregisterHost" class="text-button danger-text" type="button" hidden>حذف ثبت این میزبان</button>
+              <span id="registrationStatus" role="status" aria-live="polite">در حال بررسی ثبت میزبان…</span>
+            </div>
+          </section>
+        </section>
+
+        <section id="page-help" class="page" aria-labelledby="helpTitle" hidden>
+          <div class="page-heading">
+            <h1 id="helpTitle" tabindex="-1">عیب‌یابی اتصال</h1>
+            <p>هر وضعیت را با همان بخش مربوط بررسی کنید؛ برنامه به صفحه‌های واقعی یا حساب Chrome دسترسی پنهان ندارد.</p>
+          </div>
+          <dl class="help-list">
+            <div><dt>Chrome پیدا نمی‌شود</dt><dd>Chrome را نصب یا اجرا کنید و «بررسی دوباره» را بزنید. AutoYar فقط مسیرهای رایج نصب Chrome را شناسایی می‌کند.</dd></div>
+            <div><dt>Studio باز نمی‌شود</dt><dd>در تنظیمات افزونه‌ها بررسی کنید AutoYar بارگذاری شده باشد. سپس روی آیکن افزونه کلیک کنید یا شناسهٔ درست افزونه را در بخش راه‌اندازی ثبت کنید.</dd></div>
+            <div><dt>کتابخانهٔ دسکتاپ در Studio در دسترس نیست</dt><dd>شناسهٔ افزونه را با شناسهٔ کارت AutoYar در chrome://extensions تطبیق دهید و ثبت میزبان را دوباره انجام دهید.</dd></div>
+            <div><dt>وضعیت اتصال نامطمئن یا متعارض است</dt><dd>ثبت یا حذف را تکرار نکنید. مقدار پیش‌فرض کلید HKEY_CURRENT_USER\Software\Google\Chrome\NativeMessagingHosts\com.autoyar.native را فقط بخوانید؛ اگر به manifest پوشهٔ AutoYar اشاره می‌کند، «بررسی دوباره» را بزنید. اگر به مسیر دیگری اشاره می‌کند، از پشتیبانی کمک بگیرید.</dd></div>
+            <div><dt>اجرای قبلی وضعیت نامطمئن دارد</dt><dd>قبل از بازپخش دوباره، نتیجه را در صفحهٔ مقصد دستی بررسی کنید. AutoYar اجرای مبهم را خودکار تکرار نمی‌کند و پس از بسته‌شدن Chrome بازیابی خودکار ندارد.</dd></div>
+          </dl>
+          <div class="help-actions">
+            <button id="helpOpenChrome" class="secondary-button" type="button" disabled>باز کردن تنظیمات افزونه‌های Chrome</button>
+            <button id="helpOpenFolder" class="text-button" type="button">باز کردن پوشهٔ افزونه</button>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <dialog id="removeHostDialog" aria-labelledby="removeHostTitle" aria-describedby="removeHostCopy">
+      <form method="dialog" class="dialog-content">
+        <h2 id="removeHostTitle">حذف ثبت Native Messaging؟</h2>
+        <p id="removeHostCopy">Chrome دیگر از این رایانه به میزبان AutoYar وصل نمی‌شود. فایل‌های کتابخانهٔ محلی حذف نمی‌شوند.</p>
+        <div class="dialog-actions">
+          <button id="cancelRemoveHost" class="secondary-button" value="cancel">بازگشت</button>
+          <button id="confirmRemoveHost" class="danger-button" value="confirm">حذف ثبت</button>
+        </div>
+      </form>
+    </dialog>
+  </body>
+</html>
