@@ -22,9 +22,9 @@
 | نصب Chrome | PARTIAL | Load unpacked دستی؛ Chrome Web Store، CRX و سیاست سازمانی آماده نیستند. |
 | بستهٔ سازمانی | PARTIAL | Windows workflow آرشیو ارزیابی شامل extension و راهنما می‌سازد؛ CRX امضاشده، ID ثابت و نصب اجباری ارائه نمی‌شود. |
 | آزمون مرورگر | VERIFIED / BLOCKED | E2E افزونه روی Chromium همراه Playwright موفق؛ اجرای Service Worker در Chrome نصب‌شده در این محیط شروع نشد. |
-| کامپایل Windows x64 | VERIFIED (PR CI) | Windows Build در PR #17 روی head `f262ef4851bd51e0d2609638398086deea7b2b05` موفق شد؛ bindings، `go test`/`vet`، executable، pipe PING و استخراج آزمایشی Setup/Portable تأیید شدند. [Artifact موقت CI](https://github.com/ali-yousefipour/autoyar/actions/runs/50219392372/artifacts/17191279199) unsigned است و Go روی این ماشین نصب نیست. |
+| کامپایل Windows x64 | VERIFIED (PR و main CI) | Windows Build در PR #17 و پس از ادغام در commit `8d404ffd9fcb13c82ffe48bfb61be8a5ddd8cfec` موفق شد؛ bindings، `go test`/`vet`، executable، pipe PING و استخراج آزمایشی Setup/Portable تأیید شدند. [Artifact موقت main CI](https://github.com/ali-yousefipour/autoyar/actions/runs/50261151852/artifacts/17211047025) unsigned است، در ۲۰۲۷-۰۱-۰۱ منقضی می‌شود و Go روی این ماشین نصب نیست. |
 | امضای دیجیتال | BLOCKED | فایل‌های EXE نسخهٔ `0.5.0` unsigned منتشر شدند؛ گواهی و کلید معتبر Authenticode ارائه نشده است. |
-| CI و Release | VERIFIED (PR CI) / PARTIAL | همهٔ checkهای PR #17 (CI، Chromium، Windows Build، secret scan و CodeQL) روی head بالا موفق‌اند. Release قبلی `v0.5.0` تغییرهای این بازطراحی را ندارد؛ انتشار `v0.6.0` و آزمون مجدد روی `main` هنوز انجام نشده‌اند. قابلیت‌های عملیاتی این جدول همچنان ناقص‌اند. |
+| CI و Release | VERIFIED (PR و main CI) / PARTIAL | همهٔ checkهای PR #17 موفق‌اند؛ پس از ادغام نیز چهار workflow CI، Chromium، Windows Build و Security روی commit `8d404ffd9fcb13c82ffe48bfb61be8a5ddd8cfec` موفق شدند. `v0.6.0` هنوز منتشر نشده؛ `v0.5.0` دست‌نخورده است. قابلیت‌های عملیاتی این جدول همچنان ناقص‌اند. |
 | مستندات و ممیزی secret | VERIFIED | وضعیت مستند و الگوهای کلید/token/کد ملی روی checkout بررسی شدند؛ matchی پیدا نشد. |
 
 ## مواردی که نباید عملیاتی معرفی شوند
