@@ -1,6 +1,6 @@
 # اتوماسیون‌یار | AutoYar
 
-**آخرین Release: v0.5.0 prerelease** — شاخهٔ `main` شامل ادامهٔ توسعه پس از این tag است. افزونهٔ محلی Chrome با رابط فارسی برای ضبط محدود و اجرای گردش‌کارهای مرورگرِ مجاز. [دریافت فایل‌های v0.5.0](https://github.com/ali-yousefipour/autoyar/releases/tag/v0.5.0)
+**آخرین Release: v0.6.0 prerelease (unsigned)** — افزونهٔ محلی Chrome برای ضبط و بازپخش گردش‌کارهای مجاز، همراه برنامهٔ Windows برای راه‌اندازی و اتصال. [دریافت فایل‌های v0.6.0](https://github.com/ali-yousefipour/autoyar/releases/tag/v0.6.0)
 
 ## آنچه اکنون کار می‌کند
 
