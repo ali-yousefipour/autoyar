@@ -17,7 +17,7 @@
 | Native Messaging دوطرفه | PARTIAL | Go host با framing نسخهٔ ۱، request ID، handshake، timeout/reconnect، allowlist و کتابخانهٔ workflow v2 پیاده شده است؛ تغییر در PR #6 ادغام شد. اعتبارسنجی schema سمت Host برای select/check و literalهای نرمال‌شده در PR #9 با `go test`/`go vet` موفق شد. ثبت Registry و اتصال Chrome نصب‌شده هنوز آزمون عملی نشده‌اند؛ کلید عمومی ثابت extension عرضه نشده است. |
 | صف durable و resume | PARTIAL | فقط یک اجرای فعال در حافظهٔ Service Worker و journal/history محدود metadata در `chrome.storage.local`؛ ورودی‌ها ذخیره نمی‌شوند. صف SQLite، چند Job، checkpoint بازیابی‌پذیر و resume خودکار وجود ندارد. |
 | scheduler | NOT_IMPLEMENTED | زمان‌بندی خودکار یا Windows Task Scheduler تنظیم نشده است. |
-| فایل‌ها | PARTIAL | تصویر same-origin با MIME/امضای فایل و سقف حجم؛ مسیر مجاز عمومی، SHA-256 فایل ورودی، cleanup خودکار و Excel وجود ندارد. |
+| فایل‌ها | PARTIAL | تصویر PNG/JPEG هم‌مبدأ با MIME/امضای فایل، سقف ۵ MiB و محاسبه و بازبینی SHA-256 پیش از upload/save در حافظهٔ اجرا؛ ورودی فایل محلی عمومی، XLSX، cleanup خودکار و گزارش خروجی وجود ندارد. |
 | سناریوی خطیار | BLOCKED | دسترسی مجاز به سامانه‌ها، شناسه‌ها و selectorهای واقعی در دسترس نبود؛ فقط fixture ساختگی استفاده شده است. |
 | نصب Chrome | PARTIAL | Load unpacked دستی؛ Chrome Web Store، CRX و سیاست سازمانی آماده نیستند. |
 | بستهٔ سازمانی | PARTIAL | Windows workflow آرشیو ارزیابی شامل extension و راهنما می‌سازد؛ CRX امضاشده، ID ثابت و نصب اجباری ارائه نمی‌شود. |

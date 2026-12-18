@@ -10,6 +10,14 @@
 - PR #13 با squash در commit `94ba4f2cc5e2cd7e8de4b5533c8e774a46961736` ادغام شد. چهار workflow روی PR موفق شدند: CI `50192000691`، Browser E2E `50192000627`، Windows Build `50192000688` و Security `50192000587`. اجرای push روی `main` نیز موفق شد: CI `50192290386`، Browser E2E `50192290498`، Windows Build `50192290560` و Security `50192290474`.
 - `v0.5.0` همچنان به commit `7cc4fe8b6b564af1cbb9e4c1f0f22a958902956c` اشاره دارد؛ این قابلیت در فایل‌های Release آن tag نیست.
 
+## توسعهٔ پس از tag v0.5.0 — تمامیت تصویر
+
+- runner v2 بایت‌های PNG/JPEG را در حافظه SHA-256 می‌کند، امضای فایل و اندازه را بررسی می‌کند و پیش از upload یا `saveImage` digest را دوباره می‌سنجد. تصویر و digest وارد journal نمی‌شوند.
+- آزمون regression مقدار digest را با پیاده‌سازی مستقل Node مقایسه می‌کند و digest ناسازگار را پیش از upload رد می‌کند.
+- `node --test tests/*.test.mjs`: ۴۱ موفق، ۰ ناموفق؛ `python tests/dom_test.py` و `python tests/browser_test.py` موفق‌اند. آزمون E2E انتقال تصویر از fixtureهای ساختگی استفاده می‌کند.
+- syntax JS/MJS، `git diff --check`، secret scan (۸۹ فایل) و برابری SHA-256 شانزده فایل extension/desktop extension موفق‌اند. CI این تغییر هنوز اجرا نشده است.
+- این کنترل تمامیت بایت‌های تصویر در همان اجراست؛ تطابق تصویر با هویت شخص یا رکورد را اثبات نمی‌کند و پشتیبانی فایل محلی/XLSX یا cleanup اضافه نمی‌کند.
+
 ## انتشار آزمایشی v0.5.0 — ۲۰۲۶-۱۲-۱۸
 
 - PR #11 با commit `bb06b5d56b35ff7a40543a05660fd90ee7f8bea7` ادغام شد؛ merge/tag commit برابر `7cc4fe8b6b564af1cbb9e4c1f0f22a958902956c` است. tag `v0.5.0` و Release prerelease به همین commit اشاره می‌کنند؛ tag قدیمی `v0.4.0` تغییر نکرد.

@@ -36,7 +36,7 @@ Manifest مجوزهای `storage`, `scripting`, `tabs`, `sidePanel`, `downloads`
 - تاریخچهٔ ویرایش Canvas فقط در حافظهٔ صفحه است و در storage ذخیره نمی‌شود.
 - `studioJournal` و `history` metadata آخرین اجراها را نگه می‌دارند: شناسه، نام workflow، فاز، مسیر مرحله و تعداد عملیات؛ ورودی‌ها و متغیرها ذخیره نمی‌شوند. workflow v2 در Service Worker اجرا می‌شود و با بستن Studio ادامه می‌یابد.
 - صف چندکاری/SQLite وجود ندارد. اگر Service Worker یا Chrome متوقف شود، journal ممکن است `running` یا `intent` بماند؛ resume خودکار و checkpoint بازیابی‌پذیر نداریم و شروع دوباره نیازمند بررسی دستی است.
-- تصویر گرفته‌شده در v2 در حافظهٔ فرایند نگه داشته می‌شود؛ `saveImage` دانلود اختیاری در Downloads ایجاد می‌کند. cleanup خودکار فایل ارائه نشده است.
+- تصویر گرفته‌شده در v2 در حافظهٔ فرایند می‌ماند؛ runner پیش از upload یا `saveImage` هش SHA-256 را محاسبه و دوباره بررسی می‌کند. hash و تصویر وارد journal نمی‌شوند. `saveImage` دانلود اختیاری در Downloads ایجاد می‌کند؛ cleanup خودکار فایل ارائه نشده است.
 
 ## Windows companion و Native Messaging
 

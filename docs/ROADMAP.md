@@ -11,11 +11,11 @@
 | Workflow editor | PARTIAL | Canvas افزونه برای بلوک‌های v2، از جمله select/check و مرجع boolean، ساخت و ویرایش فیلدها، شرط/حلقهٔ تودرتو، افزودن و جابه‌جایی Drag & Drop، کنترل بالا/پایین صفحه‌کلیدی، Undo/Redo تا ۱۰۰ تغییر و JSON پیشرفته پیاده و در E2E محلی Chromium بررسی شده است. تاریخچه فقط حافظه‌ای است؛ drag بین شاخه‌ها، GUI بومی و آزمون ماوس در Chrome نصب‌شده باقی است. |
 | موتور اجرای event-driven | VERIFIED (synthetic) | آزمون Node/DOM و E2E Chromium ساختگی موفق؛ اجرای v2 به Service Worker منتقل شد و E2E بستن Studio را بررسی می‌کند. مقصد واقعی، Chrome نصب‌شده و ادامه پس از توقف Service Worker تأیید نشده است. |
 | صف و recovery | PARTIAL | journal/history فقط metadata دارد و یک اجرا را هنگام زنده‌بودن Service Worker دنبال می‌کند؛ صف چندکاری، SQLite و resume پس از restart لازم است. |
-| منابع داده و فایل | PARTIAL | ورودی CSV تک‌ستونه و PNG/JPEG ساختگی؛ XLSX، SHA-256 عمومی و cleanup لازم است. |
+| منابع داده و فایل | PARTIAL | CSV تک‌ستونه و انتقال PNG/JPEG ساختگی با SHA-256 درون‌اجرا؛ XLSX، ورودی فایل محلی عمومی، cleanup و گزارش خروجی لازم است. |
 | سناریوی خطیار | BLOCKED | مجوز و محیط test واقعی، selectorهای تأییدشده و کنترل هویت لازم است. |
 | نصب و upgrade | PARTIAL | Load unpacked دستی و ثبت/لغو ثبت opt-in میزبان در HKCU اضافه شده؛ installer بومی، ارتقای خودکار و حذف فایل‌های نصب هنوز وجود ندارند. |
 | زمان‌بندی | NOT_IMPLEMENTED | برنامه‌ریز محلی و جلوگیری از هم‌پوشانی Job لازم است. |
-| QA | PARTIAL | ۴۰ آزمون Node، سناریوهای DOM، E2E محلی Chromium، syntax/manifest، mirror hash و secret scan موفق‌اند. PR #13 ادغام شد و چهار workflow روی push به `main` سبزند؛ Chrome/Registry واقعی و recovery پس از restart باقی است. |
+| QA | PARTIAL | `main` پس از PR #13 چهار workflow سبز دارد. شاخهٔ checksum دارای ۴۱ آزمون Node، DOM، E2E محلی Chromium، syntax، mirror hash و secret scan موفق است؛ CI این شاخه پس از PR باید بررسی شود. Chrome/Registry واقعی و recovery پس از restart باقی است. |
 | ساخت Windows | VERIFIED (CI) | Release run `50185990364` ساخت x64، Go tests/vet، extraction smoke و تطبیق هش ۱۶ فایل embedded را گذراند؛ EXE unsigned است و Go محلی نصب نیست. |
 | امنیت و امضا | PARTIAL | محدودسازی origin و توقف در ابهام؛ ممیزی کامل و Authenticode certificate موجود نیست. |
 | CI/CD | VERIFIED (CI) | چهار workflow PR #13 و push `main` روی `94ba4f2cc5e2cd7e8de4b5533c8e774a46961736` موفق‌اند؛ workflow انتشار `50185990364` روی tag `v0.5.0` نیز موفق شد. Tag `v0.4.0` و Releaseهای موجود تغییر نکردند. |
