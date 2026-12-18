@@ -10,6 +10,20 @@ function exactOrigin(x){if(originOf(x)!==x)throw Error('Use exact origin (no pat
 function string(x,max=2048){if(typeof x!=='string'||!x.length||x.length>max)throw Error('Invalid string');return x;}
 function timeout(x=60000){if(!Number.isInteger(x)||x<250||x>180000)throw Error('Invalid timeout');return x;}
 function scalar(x){if(x===null||typeof x==='boolean'||(typeof x==='number'&&Number.isFinite(x))||(typeof x==='string'&&x.length<=16384))return x;throw Error('Expected scalar');}
+const BASE64=/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/;
+async function normalizeImageFile(file){
+  if(!obj(file)||!['image/jpeg','image/png'].includes(file.mime)||typeof file.base64!=='string'||file.base64.length>7000000||!BASE64.test(file.base64))throw Error('Invalid image');
+  let binary;try{binary=atob(file.base64);}catch{throw Error('Invalid image encoding');}
+  if(binary.length<=8||binary.length>5*1024*1024)throw Error('Invalid image size');
+  const bytes=Uint8Array.from(binary,c=>c.charCodeAt(0));
+  const signature=file.mime==='image/png'?[137,80,78,71,13,10,26,10].every((v,i)=>bytes[i]===v):bytes[0]===255&&bytes[1]===216&&bytes[2]===255;
+  if(!signature)throw Error('Image signature mismatch');
+  if(!globalThis.crypto?.subtle)throw Error('SHA-256 unavailable');
+  const digest=await globalThis.crypto.subtle.digest('SHA-256',bytes);
+  const sha256=[...new Uint8Array(digest)].map(v=>v.toString(16).padStart(2,'0')).join('');
+  if(file.sha256!==undefined&&(typeof file.sha256!=='string'||!/^[0-9a-f]{64}$/i.test(file.sha256)||file.sha256.toLowerCase()!==sha256))throw Error('Image SHA-256 mismatch');
+  return {mime:file.mime,base64:file.base64,sha256};
+}
 function ref(x){if(obj(x)&&own(x,'var')){if(Object.keys(x).length!==1)throw Error('Invalid variable reference');return {var:name(x.var)};}if(obj(x)&&own(x,'literal')){if(Object.keys(x).length!==1)throw Error('Invalid literal reference');return {literal:scalar(x.literal)};}return {literal:scalar(x)};}
 function booleanRef(x){const value=ref(x);if(own(value,'literal')&&typeof value.literal!=='boolean')throw Error('Expected boolean reference');return value;}
 function condition(c){if(!obj(c))throw Error('Condition required');const selector=string(c.selector);if(!['visible','enabled','hidden','textEquals','valueEquals','checkedEquals','imageReady','imageMissing'].includes(c.state))throw Error('Unknown DOM condition');return {selector,state:c.state,...(['textEquals','valueEquals'].includes(c.state)?{value:ref(c.value)}:c.state==='checkedEquals'?{value:booleanRef(c.value)}:{})};}
@@ -58,9 +72,9 @@ export async function runWorkflow(raw,{inputs={},adapter,journal=async()=>{},sig
       if(s.kind==='assert'&&!r.matched)throw Error('Assertion failed');
       if(s.kind==='extract')env[s.into]=scalar(r.value);
       if(s.kind==='extractList'){if(!Array.isArray(r.value)||r.value.length>5000)throw Error('Invalid list');env[s.into]=r.value.map(scalar);}
-      if(s.kind==='captureImage'){if(!r.file||!['image/jpeg','image/png'].includes(r.file.mime)||typeof r.file.base64!=='string'||r.file.base64.length>7000000)throw Error('Invalid image');files.set(s.into,r.file);}
+      if(s.kind==='captureImage')files.set(s.into,await normalizeImageFile(r.file));
       continue;}
-    if(s.kind==='saveImage'||s.kind==='uploadImage'){if(!files.has(s.file))throw Error('Missing image');command.file=files.get(s.file);}
+    if(s.kind==='saveImage'||s.kind==='uploadImage'){if(!files.has(s.file))throw Error('Missing image');command.file=await normalizeImageFile(files.get(s.file));}
     if(s.kind==='saveImage'){abort();await journal({path,kind:s.kind,phase:'intent'});try{await adapter.execute(target,command,signal);abort();await journal({path,kind:s.kind,phase:'confirmed'});}catch(e){await journal({path,kind:s.kind,phase:'uncertain'});throw new UncertainError(path,e);}continue;}
     const post=s.post?resolveCondition(env,s.post):['fill','select'].includes(s.kind)?{selector:s.selector,state:'valueEquals',value:command.value}:s.kind==='check'?{selector:s.selector,state:'checkedEquals',value:command.checked}:null;
     // Never click if the expected result is already present: stale success indicators are unsafe.
