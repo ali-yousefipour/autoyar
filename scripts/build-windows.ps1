@@ -2,6 +2,34 @@ $ErrorActionPreference = 'Stop'
 $releaseVersion = '0.6.0'
 $root = [System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
 Push-Location $root
+
+function Invoke-AutoYarExtractionSmoke([string]$executablePath, [string]$arguments, [string]$appDataPath) {
+    $startInfo = [System.Diagnostics.ProcessStartInfo]::new()
+    $startInfo.FileName = $executablePath
+    $startInfo.Arguments = $arguments
+    $startInfo.UseShellExecute = $false
+    $startInfo.CreateNoWindow = $true
+    $startInfo.RedirectStandardInput = $true
+    $startInfo.RedirectStandardOutput = $true
+    $startInfo.RedirectStandardError = $true
+    $startInfo.EnvironmentVariables['APPDATA'] = $appDataPath
+
+    $process = [System.Diagnostics.Process]::new()
+    $process.StartInfo = $startInfo
+    if (-not $process.Start()) { throw "Could not start extraction smoke executable: $executablePath" }
+    $process.StandardInput.Close()
+    if (-not $process.WaitForExit(15000)) {
+        $process.Kill()
+        throw "Extraction smoke executable timed out: $executablePath"
+    }
+    $stdout = $process.StandardOutput.ReadToEnd()
+    $stderr = $process.StandardError.ReadToEnd()
+    if ($process.ExitCode -ne 0) {
+        throw "Extraction smoke executable failed ($($process.ExitCode)): $stderr $stdout"
+    }
+    return $stdout
+}
+
 try {
     $sourceExtension = Join-Path $root 'extension'
     $embeddedExtension = Join-Path $root 'desktop\extension'
@@ -119,10 +147,8 @@ try {
     New-Item -ItemType Directory -Path $setupSmoke,$portableSmoke | Out-Null
 
     $setupAppData = Join-Path $setupSmoke 'appdata'
-    $env:APPDATA = $setupAppData
     New-Item -ItemType Directory -Force -Path $setupAppData | Out-Null
-    $setupOutput = @(& $setupExe --extract)
-    if ($LASTEXITCODE -ne 0) { $setupOutput; throw 'Setup smoke executable returned a failure exit code' }
+    $setupOutput = Invoke-AutoYarExtractionSmoke $setupExe '--extract' $setupAppData
     $setupOutput | Write-Output
     $installedExtension = Join-Path $setupAppData 'AutoYar\extension-0.3.0'
     if (-not (Test-Path -LiteralPath $installedExtension)) {
@@ -139,8 +165,10 @@ try {
     }
 
     Copy-Item -LiteralPath $portableExe -Destination $portableSmoke
-    $env:APPDATA = Join-Path $portableSmoke 'appdata-must-not-be-used'
-    & (Join-Path $portableSmoke "AutoYar-Portable-$releaseVersion-x64.exe") --portable --extract
+    $portableAppData = Join-Path $portableSmoke 'appdata-must-not-be-used'
+    $portableOutput = Invoke-AutoYarExtractionSmoke (Join-Path $portableSmoke "AutoYar-Portable-$releaseVersion-x64.exe") '--portable --extract' $portableAppData
+    $portableOutput | Write-Output
+    if (Test-Path -LiteralPath $portableAppData) { throw 'Portable smoke test unexpectedly used APPDATA' }
     $portableExtension = Join-Path $portableSmoke 'extension-0.3.0'
     if (-not (Test-Path -LiteralPath $portableExtension)) { throw 'Portable smoke test did not extract beside its executable' }
     foreach ($file in $sourceFiles) {
