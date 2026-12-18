@@ -22,8 +22,8 @@ Workflow انتشار باید Setup و Portable GUI executable، افزونهٔ
 ## انتشار ۰٫۶٫۱
 
 - [Release AutoYar v0.6.1](https://github.com/ali-yousefipour/autoyar/releases/tag/v0.6.1) با tag روی commit `4b92a7d70ca494cd58dedba4ba26419b192a048d` و Release workflow run `50298057015` منتشر شد؛ انتشار prerelease و فایل‌های Windows unsigned هستند.
-- ۹ asset دانلود شدند؛ اندازه و digest هر ۹ فایل با GitHub metadata و هر ۸ ورودی `SHA256SUMS.txt` با فایل مربوط برابر بود. checksum فایل فهرست: `d36003ccce5037b9c4c24335bf243f04f4b19baed0c723b6caf4f657dcdbb1c2`.
-- [گزارش آزمون](TEST_REPORT.md) شواهد build، WebView2 و checksumهای نسخه را ثبت می‌کند.
+- گزارش آزمون و `SHA256SUMS.txt` پس از انتشار اولیه دوباره بارگذاری شدند تا گزارش نهایی و هش‌های assetهای منتشرشده با هم سازگار باشند. هر ۸ ورودی فهرست با GitHub metadata تطبیق دارد؛ digest نهایی `SHA256SUMS.txt` برابر `4badc7f8159f834d9fea1f4ef89be3877d7576c2ab3265696f695421d26dc5b4` است.
+- [گزارش آزمون](TEST_REPORT.md) شواهد build، WebView2 و نتیجهٔ بررسی checksumهای نهایی را ثبت می‌کند.
 
 ## انتشار ۰٫۵٫۰
 
