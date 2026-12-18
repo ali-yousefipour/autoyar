@@ -12,7 +12,14 @@
 
 Workflow انتشار باید Setup و Portable GUI executable، افزونهٔ Chrome zip، portable extension bundle، سورس، بستهٔ ارزیابی سازمانی، گزارش آزمون، SBOM و SHA256 تولید کند. رابط Windows فقط نصب/اتصال را هدایت می‌کند؛ `Enterprise.zip` فقط شامل extension و راهنمای ارزیابی است و تا زمان داشتن CRX امضاشده و ID ثابت، نصب اجباری سازمانی ارائه نمی‌کند.
 
-نسخهٔ ۰٫۵٫۰ آزمایشی است و tag تاریخی آن دست‌نخورده می‌ماند. `v0.6.1` پس از ادغام PR #20 و موفقیت آزمون‌های Node، DOM، Chromium و Windows build/native-host pipe smoke منتشر شد. انتشار prerelease و فایل‌های Windows unsigned هستند. برای نسخهٔ بعدی، workflow نسخه و tag دقیق را در `.github/workflows/release.yml` و اسکریپت‌های package هماهنگ کنید؛ پس از انتشار همهٔ assetها را دانلود و با GitHub metadata و `SHA256SUMS.txt` تطبیق دهید.
+نسخهٔ `v0.6.2` پس از ادغام PR #24، موفقیت checkهای PR و `main` و اجرای موفق Release workflow منتشر شد. انتشار prerelease است و فایل‌های Windows unsigned هستند؛ ۹ asset و هر ۸ checksum داخل `SHA256SUMS.txt` با digestهای رسمی GitHub تطبیق داده شدند. برای نسخهٔ بعدی، workflow، manifest و اسکریپت‌های package را هماهنگ کنید؛ پس از انتشار همهٔ assetها را دوباره بررسی کنید.
+
+## انتشار ۰٫۶٫۲
+
+- [Release AutoYar v0.6.2](https://github.com/ali-yousefipour/autoyar/releases/tag/v0.6.2) با tag روی commit `2da6096e01829b253f2268350335ab344c3d7245` و Release workflow run `50319715646` منتشر شد؛ انتشار prerelease و فایل‌های Windows unsigned هستند.
+- PR #24، checkهای PR و هر پنج workflow روی commit ادغام‌شده موفق شدند. Release workflow آزمون‌های Node، secret scan، DOM، Chromium، ساخت Windows x64، `go test`/`go vet`، smoke بسته‌های Setup/Portable و انتشار را گذراند.
+- ۹ asset با digest metadata رسمی GitHub تطبیق داده شدند؛ هشت checksum موجود در `SHA256SUMS.txt` نیز با همان فایل‌ها برابر است. digest خود `SHA256SUMS.txt`: `3d8537b4d30fccdae63ed51980f6820bd2f27754389b27c43d9da726cfe32096`.
+- [گزارش آزمون](TEST_REPORT.md) ثبت محلی، CI، Release run، اندازه و checksum همهٔ assetها را دارد. Setup نسخهٔ ۰٫۶٫۲ در WebView2 محلی با دادهٔ موقت باز و خانه، راهنما، عیب‌یابی، تازه‌سازی وضعیت و پوسته بررسی شد. وضعیت موجود Native Messaging متعارض بود؛ UI ثبت را غیرفعال کرد و هیچ تغییری در Registry یا Chrome واقعی انجام نشد.
 
 ## انتشار ۰٫۶٫۰
 
