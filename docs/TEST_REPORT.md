@@ -1,11 +1,11 @@
 # گزارش آزمون AutoYar
 
-## اصلاح پل Windows v0.6.1 — نامزد انتشار
+## اصلاح پل Windows v0.6.1 — انتشار آزمایشی
 
 - باینری منتشرشدهٔ `v0.6.0` binding حل‌نشدهٔ `@wailsio/runtime` داشت؛ frontend خام WebView2 bundler یا npm runtime نداشت و `GetOverview` اجرا نمی‌شد. Build اکنون bindingها را با runtime داخلی تولید می‌کند و دو شرط build-time برای binding وضعیت و import runtime دارد.
-- PR #20 در commit `a0a38799b989c96fcdbea7a5b819da28372e2105` چهار workflow موفق داشت: [CI](https://github.com/ali-yousefipour/autoyar/actions/runs/50296695549)، [Browser E2E](https://github.com/ali-yousefipour/autoyar/actions/runs/50296695336)، [Windows Build](https://github.com/ali-yousefipour/autoyar/actions/runs/50296695444) و [Security](https://github.com/ali-yousefipour/autoyar/actions/runs/50296695346).
+- PR #20 در commit `a8301f7eba18a92ed1a10bf81be9c52c55b41022` چهار workflow موفق داشت: [CI](https://github.com/ali-yousefipour/autoyar/actions/runs/50297171015)، [Browser E2E](https://github.com/ali-yousefipour/autoyar/actions/runs/50297170938)، [Windows Build](https://github.com/ali-yousefipour/autoyar/actions/runs/50297170939) و [Security](https://github.com/ali-yousefipour/autoyar/actions/runs/50297170965). پس از ادغام، هر چهار workflow روی commit `4b92a7d70ca494cd58dedba4ba26419b192a048d` نیز موفق شدند: [CI](https://github.com/ali-yousefipour/autoyar/actions/runs/50297532429)، [Browser E2E](https://github.com/ali-yousefipour/autoyar/actions/runs/50297532491)، [Windows Build](https://github.com/ali-yousefipour/autoyar/actions/runs/50297532552) و [Security](https://github.com/ali-yousefipour/autoyar/actions/runs/50297532497).
 - Setup بازسازی‌شده روی WebView2 واقعی با APPDATA/LOCALAPPDATA موقت باز شد. وضعیت اولیه، تازه‌سازی، رفت‌وآمد خانه/راه‌اندازی/راهنما و تغییر پوسته کار کرد. Chrome واقعی یا Registry تغییر داده نشد.
-- نسخه‌گذاری `v0.6.1` و همهٔ چهار workflow تأیید شده‌اند؛ Release workflow پس از ادغام PR #20 و push tag اجرا می‌شود.
+- [Release آزمایشی v0.6.1](https://github.com/ali-yousefipour/autoyar/releases/tag/v0.6.1) در workflow run `50298057015` با ۹ asset منتشر شد. همهٔ اندازه‌ها و digestها با GitHub metadata و هر ۸ ورودی `SHA256SUMS.txt` تطبیق داشتند؛ digest خود فایل checksum برابر `d36003ccce5037b9c4c24335bf243f04f4b19baed0c723b6caf4f657dcdbb1c2` است.
 
 ## بازطراحی رابط v0.6.0 — اعتبارسنجی محلی و CI
 
