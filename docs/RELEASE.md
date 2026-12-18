@@ -12,12 +12,18 @@
 
 Workflow انتشار باید Setup و Portable GUI executable، افزونهٔ Chrome zip، portable extension bundle، سورس، بستهٔ ارزیابی سازمانی، گزارش آزمون، SBOM و SHA256 تولید کند. رابط Windows فقط نصب/اتصال را هدایت می‌کند؛ `Enterprise.zip` فقط شامل extension و راهنمای ارزیابی است و تا زمان داشتن CRX امضاشده و ID ثابت، نصب اجباری سازمانی ارائه نمی‌کند.
 
-نسخهٔ ۰٫۵٫۰ آزمایشی است و tag تاریخی آن دست‌نخورده می‌ماند. انتشار بعدی `v0.6.1` پس از ادغام PR #20 و موفقیت آزمون‌های Node، DOM، Chromium و Windows build/native-host pipe smoke ساخته می‌شود. Release workflow روی tag `v0.6.1` اجرا می‌شود؛ prerelease و unsigned بودن فایل‌های Windows را توضیح می‌دهد. پس از انتشار، تمام assetها دانلود و هش آن‌ها با `SHA256SUMS.txt` تطبیق داده شوند.
+نسخهٔ ۰٫۵٫۰ آزمایشی است و tag تاریخی آن دست‌نخورده می‌ماند. `v0.6.1` پس از ادغام PR #20 و موفقیت آزمون‌های Node، DOM، Chromium و Windows build/native-host pipe smoke منتشر شد. انتشار prerelease و فایل‌های Windows unsigned هستند. برای نسخهٔ بعدی، workflow نسخه و tag دقیق را در `.github/workflows/release.yml` و اسکریپت‌های package هماهنگ کنید؛ پس از انتشار همهٔ assetها را دانلود و با GitHub metadata و `SHA256SUMS.txt` تطبیق دهید.
 
 ## انتشار ۰٫۶٫۰
 
 - [Release AutoYar v0.6.0](https://github.com/ali-yousefipour/autoyar/releases/tag/v0.6.0) با tag روی commit `526024eaefb82a4e83c539461c6de0079482159f` و workflow run `50262845557` منتشر شد؛ انتشار prerelease و فایل‌های Windows unsigned هستند.
 - ۹ asset دانلود شدند؛ digest همه با GitHub metadata و هشت checksum موجود در `SHA256SUMS.txt` با فایل‌های متناظر برابر بود. [گزارش آزمون](TEST_REPORT.md) نام، اندازه و checksum همهٔ assetها را ثبت می‌کند.
+
+## انتشار ۰٫۶٫۱
+
+- [Release AutoYar v0.6.1](https://github.com/ali-yousefipour/autoyar/releases/tag/v0.6.1) با tag روی commit `4b92a7d70ca494cd58dedba4ba26419b192a048d` و Release workflow run `50298057015` منتشر شد؛ انتشار prerelease و فایل‌های Windows unsigned هستند.
+- ۹ asset دانلود شدند؛ اندازه و digest هر ۹ فایل با GitHub metadata و هر ۸ ورودی `SHA256SUMS.txt` با فایل مربوط برابر بود. checksum فایل فهرست: `d36003ccce5037b9c4c24335bf243f04f4b19baed0c723b6caf4f657dcdbb1c2`.
+- [گزارش آزمون](TEST_REPORT.md) شواهد build، WebView2 و checksumهای نسخه را ثبت می‌کند.
 
 ## انتشار ۰٫۵٫۰
 
