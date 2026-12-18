@@ -9,13 +9,13 @@
 | Native Messaging | PARTIAL | Host Go، framing نسخه‌دار، allowlist فرمان و extension origin، ثبت اختیاری HKCU و ورود/خروج کتابخانه پیاده شده‌اند؛ PR #6 در main ادغام شده و Go test/vet و Windows build موفق‌اند؛ نصب Chrome واقعی و کلید عمومی ثابت extension باقی است. |
 | ضبط رویداد | PARTIAL | click/fill/select تک‌گزینه‌ای/checkbox چندتب ضبط می‌شود و مقدار کنترل‌ها حذف می‌ماند؛ keyboard، navigation، download/upload recording و fallback selectorها کامل نیستند. |
 | Workflow editor | PARTIAL | Canvas افزونه برای بلوک‌های v2، از جمله select/check و مرجع boolean، ساخت و ویرایش فیلدها، شرط/حلقهٔ تودرتو، افزودن و جابه‌جایی Drag & Drop، کنترل بالا/پایین صفحه‌کلیدی، Undo/Redo تا ۱۰۰ تغییر و JSON پیشرفته پیاده و در E2E محلی Chromium بررسی شده است. تاریخچه فقط حافظه‌ای است؛ drag بین شاخه‌ها، GUI بومی و آزمون ماوس در Chrome نصب‌شده باقی است. |
-| موتور اجرای event-driven | VERIFIED (synthetic) | آزمون DOM و E2E ساختگی موفق؛ مقصد واقعی یا Chrome نصب‌شده تأیید نشده است. |
-| صف و recovery | PARTIAL | journal محدود؛ Durable Queue و resume پس از restart لازم است. |
+| موتور اجرای event-driven | VERIFIED (synthetic) | آزمون Node/DOM و E2E Chromium ساختگی موفق؛ اجرای v2 به Service Worker منتقل شد و E2E بستن Studio را بررسی می‌کند. مقصد واقعی، Chrome نصب‌شده و ادامه پس از توقف Service Worker تأیید نشده است. |
+| صف و recovery | PARTIAL | journal/history فقط metadata دارد و یک اجرا را هنگام زنده‌بودن Service Worker دنبال می‌کند؛ صف چندکاری، SQLite و resume پس از restart لازم است. |
 | منابع داده و فایل | PARTIAL | ورودی CSV تک‌ستونه و PNG/JPEG ساختگی؛ XLSX، SHA-256 عمومی و cleanup لازم است. |
 | سناریوی خطیار | BLOCKED | مجوز و محیط test واقعی، selectorهای تأییدشده و کنترل هویت لازم است. |
 | نصب و upgrade | PARTIAL | Load unpacked دستی و ثبت/لغو ثبت opt-in میزبان در HKCU اضافه شده؛ installer بومی، ارتقای خودکار و حذف فایل‌های نصب هنوز وجود ندارند. |
 | زمان‌بندی | NOT_IMPLEMENTED | برنامه‌ریز محلی و جلوگیری از هم‌پوشانی Job لازم است. |
-| QA | PARTIAL | ۳۶ آزمون Node، سناریوهای DOM، E2E محلی Chromium، syntax/manifest، mirror hash و secret scan موفق‌اند. چهار workflow PR #11، push main و release سبزند؛ Chrome/Registry واقعی و recovery پس از restart باقی است. |
+| QA | PARTIAL | ۴۰ آزمون Node، سناریوهای DOM، E2E محلی Chromium، syntax/manifest، mirror hash و secret scan موفق‌اند. CI تغییرهای پس از tag هنوز منتظر PR است؛ Chrome/Registry واقعی و recovery پس از restart باقی است. |
 | ساخت Windows | VERIFIED (CI) | Release run `50185990364` ساخت x64، Go tests/vet، extraction smoke و تطبیق هش ۱۶ فایل embedded را گذراند؛ EXE unsigned است و Go محلی نصب نیست. |
 | امنیت و امضا | PARTIAL | محدودسازی origin و توقف در ابهام؛ ممیزی کامل و Authenticode certificate موجود نیست. |
 | CI/CD | VERIFIED (CI) | چهار workflow PR #11 و push main روی `7cc4fe8b6b564af1cbb9e4c1f0f22a958902956c` موفق‌اند. Workflow انتشار `50185990364` نیز موفق شد؛ `v0.4.0` تغییر نکرد. |

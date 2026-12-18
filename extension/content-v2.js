@@ -9,7 +9,8 @@
   const active=new Map();let currentSignal;
   function until(predicate,ms){const signal=currentSignal;return new Promise((resolve,reject)=>{let observer,timer,poll,done=false;function finish(err,value){if(done)return;done=true;observer?.disconnect();clearTimeout(timer);clearInterval(poll);signal?.removeEventListener('abort',abort);err?reject(err):resolve(value);}function abort(){finish(new DOMException('Stopped','AbortError'));}function check(){try{if(signal?.aborted)return abort();const x=predicate();if(x)finish(null,x);}catch(e){finish(e);}}observer=new MutationObserver(check);observer.observe(document.documentElement,{subtree:true,childList:true,attributes:true,characterData:true});signal?.addEventListener('abort',abort,{once:true});poll=setInterval(check,250);timer=setTimeout(()=>finish(Error('Condition timed out')),ms);check();});}
   chrome.runtime.onMessage.addListener((m,sender,reply)=>{
-    if(sender.id!==chrome.runtime.id||sender.url!==chrome.runtime.getURL('studio.html'))return;
+    const trustedSender=sender.url===chrome.runtime.getURL('studio.html')||sender.url===chrome.runtime.getURL('worker.mjs');
+    if(sender.id!==chrome.runtime.id||!trustedSender)return;
     if(m?.type==='autoYarCancel'){active.get(m.requestId)?.abort();return;}
     if(m?.type!=='autoYarV2'||typeof m.requestId!=='string')return;
     if(active.size){reply({ok:false,error:'Another command is active'});return;}

@@ -4,6 +4,8 @@ import assert from "node:assert/strict";
 let messageListener;
 const calls = [];
 const state = Object.create(null);
+let holdContentResponse = false;
+let releaseContentResponse;
 const tabData = new Map([
   [11, { id: 11, url: "https://example.test/form" }],
   [22, { id: 22, url: "https://other.test/search" }]
@@ -23,10 +25,21 @@ globalThis.chrome = {
       if (!tab) throw Error("No such tab");
       return tab;
     },
+    sendMessage: async (id, message) => {
+      calls.push({ type: "tabs.sendMessage", id, message });
+      if (message.type === "autoYarCancel") return { ok: true };
+      if (holdContentResponse) await new Promise(resolve => { releaseContentResponse = resolve; });
+      return { ok: true, matched: true };
+    },
     onUpdated: { addListener: listener => calls.push({ type: "tabs.onUpdated", listener }) }
   },
   storage: {
     session: {
+      get: async key => ({ [key]: state[key] }),
+      set: async values => Object.assign(state, values),
+      remove: async key => { delete state[key]; }
+    },
+    local: {
       get: async key => ({ [key]: state[key] }),
       set: async values => Object.assign(state, values),
       remove: async key => { delete state[key]; }
@@ -41,8 +54,9 @@ await import(`../extension/worker.mjs?test=${Date.now()}`);
 function send(message, sender) {
   return new Promise((resolve, reject) => {
     if (!messageListener) return reject(Error("Worker listener was not registered"));
-    const accepted = messageListener(message, sender, resolve);
-    if (!accepted) reject(Error("Worker did not accept message"));
+    let replied = false;
+    const accepted = messageListener(message, sender, value => { replied = true; resolve(value); });
+    if (!accepted && !replied) reject(Error("Worker did not accept message"));
   });
 }
 
@@ -136,4 +150,70 @@ test("Native Messaging requests are limited to AutoYar extension pages", async (
   assert.equal(rejected.ok, false);
   assert.match(rejected.error, /غیرمجاز/);
   assert.equal(calls.some(call => call.type === "connectNative"), false);
+});
+
+const testWorkflow = {
+  version: 2,
+  name: "synthetic-background-run",
+  tabs: { page: "https://example.test" },
+  steps: [{ kind: "wait", tab: "page", selector: "#ready", condition: { selector: "#ready", state: "visible" } }]
+};
+
+test("runs version 2 from the service worker and persists metadata without inputs", async () => {
+  const result = await send({
+    type: "workflowRun",
+    workflow: testWorkflow,
+    inputs: { privateValue: "synthetic private input" },
+    tabs: { page: 11 }
+  }, studio);
+  assert.equal(result.ok, true, result.error);
+  assert.equal(result.result.state, "completed");
+  assert.equal(result.result.operations, 1);
+  assert.equal(state.studioJournal.phase, "completed");
+  assert.equal(state.studioJournal.workflowName, "synthetic-background-run");
+  assert.equal(state.history.at(-1).state, "completed");
+  assert(!JSON.stringify({ studioJournal: state.studioJournal, history: state.history }).includes("synthetic private input"));
+  assert(calls.some(call => call.type === "executeScript" && call.details.files[0] === "content-v2.js"));
+  assert(calls.some(call => call.type === "tabs.sendMessage" && call.message.type === "autoYarV2"));
+});
+
+test("blocks origins and senders outside the prepared Studio run", async () => {
+  const external = await send({ type: "workflowRun", workflow: testWorkflow, inputs: {}, tabs: { page: 11 } }, {
+    id: chrome.runtime.id, url: "https://example.test/form"
+  });
+  assert.equal(external.ok, false);
+  assert.match(external.error, /غیرمجاز/);
+  const badTab = await send({ type: "workflowRun", workflow: testWorkflow, inputs: {}, tabs: { page: 22 } }, studio);
+  assert.equal(badTab.ok, false);
+  assert.match(badTab.error, /تب یا مجوز/);
+});
+
+test("stop interrupts an active background run and records its final state", async () => {
+  holdContentResponse = true;
+  const running = send({ type: "workflowRun", workflow: testWorkflow, inputs: {}, tabs: { page: 11 } }, studio);
+  await new Promise(resolve => setTimeout(resolve, 0));
+  assert.equal(typeof releaseContentResponse, "function");
+  assert.deepEqual(await send({ type: "workflowStop" }, studio), { ok: true });
+  assert(calls.some(call => call.type === "tabs.sendMessage" && call.message.type === "autoYarCancel"));
+  holdContentResponse = false;
+  releaseContentResponse();
+  const result = await running;
+  assert.equal(result.ok, false);
+  assert.match(result.error, /Stopped/);
+  assert.equal(state.studioJournal.phase, "stopped");
+  assert.equal(state.history.at(-1).state, "stopped");
+});
+
+test("rejects a second concurrent service worker run", async () => {
+  holdContentResponse = true;
+  const running = send({ type: "workflowRun", workflow: testWorkflow, inputs: {}, tabs: { page: 11 } }, studio);
+  await new Promise(resolve => setTimeout(resolve, 0));
+  const second = await send({ type: "workflowRun", workflow: testWorkflow, inputs: {}, tabs: { page: 11 } }, studio);
+  assert.equal(second.ok, false);
+  assert.match(second.error, /فعال است/);
+  const stopped = await send({ type: "workflowStop" }, studio);
+  assert.equal(stopped.ok, true);
+  holdContentResponse = false;
+  releaseContentResponse();
+  await running;
 });

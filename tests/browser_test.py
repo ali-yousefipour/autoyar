@@ -96,6 +96,15 @@ try:
             assert w['steps'][1]['checked']=={'var':'v2'}
             assert 'local' not in json.dumps(w['steps']) and 'TEST-002' not in json.dumps(w) and '"checked":true' not in json.dumps(w)
             click_card=panel.locator('#steps > .canvas-list > .canvas-step[data-kind="click"]');click_card.locator('.canvas-condition input').fill('#result');panel.locator('#inputs').fill(json.dumps({'v1':'local','v2':False,'v3':'TEST-003'}));panel.locator('#prepare').click();expect(panel.locator('#status')).to_contain_text('ساختار معتبر',timeout=5000);w=json.loads(panel.locator('#workflow').input_value());assert w['steps'][3]['post']['selector']=='#result';assert 'local' not in json.dumps(w['steps']) and 'TEST-002' not in json.dumps(w);source.locator('#category').select_option('north');source.locator('#verified').check();source.evaluate("document.querySelector('#result').hidden=true;document.querySelector('#result').textContent='';document.querySelector('#search').value=''");panel.locator('#run').click();expect(panel.locator('#status')).to_contain_text('پایان؛',timeout=20000);assert source.locator('#category').input_value()=='local' and not source.locator('#verified').is_checked() and source.locator('#result').inner_text()=='TEST-003';print('PASS: recorder stores no control values; Canvas replays typed select and checkbox inputs on the synthetic page',flush=True)
+            background_tab=ctx.new_page();background_tab.goto('http://localhost:8765/background-run.html')
+            background_workflow={'version':2,'name':'synthetic-background-run','tabs':{'page':'http://localhost:8765'},'steps':[{'kind':'wait','tab':'page','condition':{'selector':'#ready','state':'visible'}}]}
+            panel.locator('#workflow').fill(json.dumps(background_workflow));panel.locator('#workflow').dispatch_event('change');panel.locator('#prepare').click();expect(panel.locator('#status')).to_contain_text('ساختار معتبر',timeout=5000)
+            background_ids=worker.evaluate("async url => (await chrome.tabs.query({url})).map(tab => tab.id)",'http://localhost:8765/background-run.html');assert len(background_ids)==1
+            panel.locator('#tabs select').select_option(str(background_ids[0]));panel.locator('#run').click();panel.close()
+            background_tab.locator('#ready').wait_for(state='visible',timeout=10000)
+            panel=ctx.new_page();panel.goto('chrome-extension://'+eid+'/studio.html');expect(panel.locator('#status')).to_contain_text('آخرین اجرا',timeout=10000)
+            panel.locator('#history').click();expect(panel.locator('#report')).to_contain_text('completed',timeout=5000)
+            print('PASS: workflow continues after Studio closes and persists completion state',flush=True)
         finally:
             ctx.close()
 finally: server.shutdown()
