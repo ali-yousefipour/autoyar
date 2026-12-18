@@ -5,8 +5,25 @@
 - `node --test tests/*.test.mjs`: ۴۱ موفق، ۰ ناموفق. `python tests/dom_test.py`: سه گروه سناریو موفق؛ شامل fill ایمیل/تاریخ و اسکرول هدف بیرون viewport در سندهای synthetic.
 - `python tests/browser_test.py`: چهار گروه E2E موفق در Chromium همراه Playwright. ضبط پس از بستن Studio بازیابی شد، شمارش زنده و توقف بررسی شدند، مقدار email در workflow ثبت نشد، شرط ناقص کلیک دیده شد و پس از بازبینی فرم روی fixture بازپخش شد؛ ادامهٔ اجرا بعد از بستن Studio و راهنمای Desktop با پل ساختگی نیز موفق بود.
 - `node scripts/secret-scan.mjs`: ۱۱۶ فایل بررسی شد، بدون match. ۲۰ فایل `extension/` و `desktop/extension/` از نظر SHA-256 برابرند.
-- آزمون Go محلی اجرا نشد: `go` روی ماشین در PATH موجود نیست. PR CI و Release workflow باید `go test ./...`، `go vet ./...` و بسته‌بندی Windows را تأیید کنند.
+- آزمون Go محلی اجرا نشد: `go` روی ماشین در PATH موجود نیست. PR CI، CI روی `main` و Release workflow با موفقیت `go test ./...`، `go vet ./...` و بسته‌بندی Windows را تأیید کردند.
 - این نتایج از Chromium همراه Playwright و صفحه‌های `localhost` ساختگی‌اند؛ Chrome نصب‌شده، سایت واقعی، Registry و ثبت/اتصال Native Messaging آزمایش نشدند.
+
+## انتشار آزمایشی v0.6.2
+
+- PR #24 با squash در commit `2da6096e01829b253f2268350335ab344c3d7245` ادغام شد. checkهای PR موفق بودند: [CI](https://github.com/ali-yousefipour/autoyar/actions/runs/50318657221)، [Browser E2E](https://github.com/ali-yousefipour/autoyar/actions/runs/50318657292)، [Windows Build](https://github.com/ali-yousefipour/autoyar/actions/runs/50318657261) و [Security/CodeQL](https://github.com/ali-yousefipour/autoyar/actions/runs/50318657232). هر پنج check روی `main` نیز موفق شدند: [CI](https://github.com/ali-yousefipour/autoyar/actions/runs/50319198008)، [Browser E2E](https://github.com/ali-yousefipour/autoyar/actions/runs/50319198091)، [Windows Build](https://github.com/ali-yousefipour/autoyar/actions/runs/50319198102) و [Security/CodeQL](https://github.com/ali-yousefipour/autoyar/actions/runs/50319197992).
+- [Release workflow run `50319715646`](https://github.com/ali-yousefipour/autoyar/actions/runs/50319715646) موفق شد: Node، secret scan، DOM، Chromium Playwright، Windows x64 build، Go tests/vet، smoke بسته‌های Setup/Portable و انتشار را اجرا کرد. [Release آزمایشی v0.6.2](https://github.com/ali-yousefipour/autoyar/releases/tag/v0.6.2) دارای ۹ asset است؛ همهٔ محتوا با digest رسمی GitHub برابر است و هر هشت ورودی `SHA256SUMS.txt` با فایل مربوط تطبیق دارد. فایل‌های Windows unsigned هستند. Setup نسخهٔ ۰٫۶٫۲ به‌صورت تعاملی روی WebView2 محلی اجرا نشد.
+
+| Asset | بایت | SHA-256 |
+|---|---:|---|
+| `AutoYar-0.6.2-Chrome.zip` | 154600 | `e464bb3b9c9fbbc96d0604a245c1972219a369ad7aae9b6ede879ee6f180233d` |
+| `AutoYar-0.6.2-Enterprise.zip` | 155855 | `9fcd2652cc92f1c989a29cc9c1214e321f682cf91daacc4be20f69ec73482425` |
+| `AutoYar-0.6.2-Source.zip` | 549670 | `96b4fbddc242e0080e3fa00f7b91a3f749104104de7f1908140da54764122c18` |
+| `AutoYar-0.6.2-TestReport.md` | 24406 | `057b6bbc063b21019f87b18e0495b5039462cd588044c35470c5eac3573f132c` |
+| `AutoYar-Portable-0.6.2-x64.exe` | 10936832 | `0645cb2668663c3b557849f4ca9c69a10a34fb279abf352d9f698fe0f0429b1b` |
+| `AutoYar-Portable-0.6.2-x64.zip` | 4571089 | `0a87d70c21e4790b11c724ee7c3a03359b8f9d9da0cd86e0cb64dc5c13d54fd7` |
+| `AutoYar-Setup-0.6.2-x64.exe` | 10936832 | `0645cb2668663c3b557849f4ca9c69a10a34fb279abf352d9f698fe0f0429b1b` |
+| `SBOM.json` | 668 | `39a5cc5bbbdddbe0761a830385b6e4af27a8829ea99c7cc1b251752cb8f9cc4a` |
+| `SHA256SUMS.txt` | 735 | `3d8537b4d30fccdae63ed51980f6820bd2f27754389b27c43d9da726cfe32096` |
 
 ## اصلاح پل Windows v0.6.1 — انتشار آزمایشی
 
