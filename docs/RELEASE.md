@@ -14,6 +14,11 @@ Workflow انتشار باید Setup و Portable GUI executable، افزونهٔ
 
 نسخهٔ ۰٫۵٫۰ آزمایشی است و tag تاریخی آن دست‌نخورده می‌ماند. انتشار بعدی `v0.6.0` فقط پس از ادغام commit تأییدشده و موفقیت آزمون‌های Node، DOM، Chromium و Windows build/native-host pipe smoke ساخته می‌شود. Release workflow روی tag `v0.6.0` اجرا شود؛ checksumها و unsigned بودن فایل‌های Windows را توضیح دهد. پس از انتشار، تمام assetها دانلود و هش آن‌ها با `SHA256SUMS.txt` تطبیق داده شوند.
 
+## انتشار ۰٫۶٫۰
+
+- [Release AutoYar v0.6.0](https://github.com/ali-yousefipour/autoyar/releases/tag/v0.6.0) با tag روی commit `526024eaefb82a4e83c539461c6de0079482159f` و workflow run `50262845557` منتشر شد؛ انتشار prerelease و فایل‌های Windows unsigned هستند.
+- ۹ asset دانلود شدند؛ digest همه با GitHub metadata و هشت checksum موجود در `SHA256SUMS.txt` با فایل‌های متناظر برابر بود. [گزارش آزمون](TEST_REPORT.md) نام، اندازه و checksum همهٔ assetها را ثبت می‌کند.
+
 ## انتشار ۰٫۵٫۰
 
 - Release: [AutoYar v0.5.0](https://github.com/ali-yousefipour/autoyar/releases/tag/v0.5.0)، پیش‌انتشار آزمایشی.
