@@ -12,7 +12,7 @@
 
 Workflow انتشار باید Setup و Portable GUI executable، افزونهٔ Chrome zip، portable extension bundle، سورس، بستهٔ ارزیابی سازمانی، گزارش آزمون، SBOM و SHA256 تولید کند. رابط Windows فقط نصب/اتصال را هدایت می‌کند؛ `Enterprise.zip` فقط شامل extension و راهنمای ارزیابی است و تا زمان داشتن CRX امضاشده و ID ثابت، نصب اجباری سازمانی ارائه نمی‌کند.
 
-نسخهٔ ۰٫۵٫۰ آزمایشی است و tag تاریخی آن دست‌نخورده می‌ماند. انتشار بعدی `v0.6.0` فقط پس از ادغام commit تأییدشده و موفقیت آزمون‌های Node، DOM، Chromium و Windows build/native-host pipe smoke ساخته می‌شود. Release workflow روی tag `v0.6.0` اجرا شود؛ checksumها و unsigned بودن فایل‌های Windows را توضیح دهد. پس از انتشار، تمام assetها دانلود و هش آن‌ها با `SHA256SUMS.txt` تطبیق داده شوند.
+نسخهٔ ۰٫۵٫۰ آزمایشی است و tag تاریخی آن دست‌نخورده می‌ماند. انتشار بعدی `v0.6.1` پس از ادغام PR #20 و موفقیت آزمون‌های Node، DOM، Chromium و Windows build/native-host pipe smoke ساخته می‌شود. Release workflow روی tag `v0.6.1` اجرا می‌شود؛ prerelease و unsigned بودن فایل‌های Windows را توضیح می‌دهد. پس از انتشار، تمام assetها دانلود و هش آن‌ها با `SHA256SUMS.txt` تطبیق داده شوند.
 
 ## انتشار ۰٫۶٫۰
 

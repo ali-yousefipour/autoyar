@@ -117,7 +117,7 @@ try:
             app.set_viewport_size({'width':1180,'height':800})
             app.route('**/bindings/**/desktopservice.js',lambda route:route.fulfill(content_type='text/javascript',body='''
               window.__autoYarMock={registered:true,operationState:'uncertain',calls:[]};
-              export async function GetOverview(){return {version:'0.6.0',chromeInstalled:true,extensionInstalled:true,nativeHostRegistered:window.__autoYarMock.registered,nativeHostOperationState:window.__autoYarMock.operationState,nativeHostOperationMessage:window.__autoYarMock.operationState==='uncertain'?'نتیجهٔ عملیات اتصال روشن نیست؛ ثبت یا حذف را تکرار نکنید.':'اتصال کتابخانهٔ دسکتاپ اختیاری است.',workflowCount:3,extensionDirectory:'C:/synthetic/AutoYar/extension'}}
+              export async function GetOverview(){return {version:'0.6.1',chromeInstalled:true,extensionInstalled:true,nativeHostRegistered:window.__autoYarMock.registered,nativeHostOperationState:window.__autoYarMock.operationState,nativeHostOperationMessage:window.__autoYarMock.operationState==='uncertain'?'نتیجهٔ عملیات اتصال روشن نیست؛ ثبت یا حذف را تکرار نکنید.':'اتصال کتابخانهٔ دسکتاپ اختیاری است.',workflowCount:3,extensionDirectory:'C:/synthetic/AutoYar/extension'}}
               export async function OpenChromeExtensions(){window.__autoYarMock.calls.push('openChrome')}
               export async function OpenStudio(){window.__autoYarMock.calls.push('openStudio')}
               export async function OpenExtensionFolder(){window.__autoYarMock.calls.push('openFolder')}

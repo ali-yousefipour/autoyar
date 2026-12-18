@@ -1,5 +1,5 @@
 $ErrorActionPreference = 'Stop'
-$releaseVersion = '0.6.0'
+$releaseVersion = '0.6.1'
 $root = [System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
 Push-Location $root
 
