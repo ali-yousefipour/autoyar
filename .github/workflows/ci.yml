@@ -20,6 +20,7 @@ jobs:
       - uses: actions/setup-go@v7
         with:
           go-version-file: desktop/go.mod
+          cache-dependency-path: desktop/go.mod
       - name: Run Native Messaging host tests
         working-directory: desktop
         run: go test ./...

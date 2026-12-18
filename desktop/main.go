@@ -6,6 +6,7 @@ import (
 	"embed"
 	"encoding/hex"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io/fs"
 	"os"
@@ -252,6 +253,13 @@ func registerNativeHost(extensionID string) (string, error) {
 	if err := writeAtomicFile(manifestPath, append(data, '\n'), 0600); err != nil {
 		return preparationFailed(err)
 	}
+	if err := validateNativeHostRegistryTarget(true); err != nil {
+		if err == errNativeHostRegistryConflict {
+			return preparationFailed(err)
+		}
+		_ = writeNativeHostOperation("register", extensionID, "uncertain")
+		return "", fmt.Errorf("recheck Chrome registration before updating Registry: %w", err)
+	}
 	key := `HKCU\Software\Google\Chrome\NativeMessagingHosts\com.autoyar.native`
 	command := exec.Command("reg.exe", "add", key, "/ve", "/t", "REG_SZ", "/d", manifestPath, "/f")
 	if output, err := command.CombinedOutput(); err != nil {
@@ -400,6 +408,21 @@ func unregisterNativeHost() error {
 	}
 	if err := writeNativeHostOperation("unregister", "", "intent"); err != nil {
 		return fmt.Errorf("record Native Messaging removal intent: %w", err)
+	}
+	if err := validateNativeHostRegistryTarget(false); err != nil {
+		switch {
+		case errors.Is(err, errNativeHostNotRegistered):
+			if journalErr := writeNativeHostOperation("unregister", "", "complete"); journalErr != nil {
+				return fmt.Errorf("registration is already absent but its status could not be saved: %w", journalErr)
+			}
+			return nil
+		case err == errNativeHostRegistryConflict:
+			_ = writeNativeHostOperation("unregister", "", "failed")
+			return fmt.Errorf("refuse to remove a changed Native Messaging registration: %w", err)
+		default:
+			_ = writeNativeHostOperation("unregister", "", "uncertain")
+			return fmt.Errorf("recheck Chrome registration before removal: %w", err)
+		}
 	}
 	key := `HKCU\Software\Google\Chrome\NativeMessagingHosts\com.autoyar.native`
 	command := exec.Command("reg.exe", "delete", key, "/f")

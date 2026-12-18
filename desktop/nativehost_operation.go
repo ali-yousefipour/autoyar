@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"errors"
 	"os"
+	"path"
 	"path/filepath"
 	"strings"
 	"sync"
@@ -208,8 +209,33 @@ func validateNativeHostRegistryTarget(allowMissing bool) error {
 }
 
 func sameNativeHostPath(actual, expected string) bool {
-	if !filepath.IsAbs(actual) || !filepath.IsAbs(expected) {
+	actual, actualOK := cleanWindowsAbsolutePath(actual)
+	expected, expectedOK := cleanWindowsAbsolutePath(expected)
+	if !actualOK || !expectedOK {
 		return false
 	}
-	return strings.EqualFold(filepath.Clean(actual), filepath.Clean(expected))
+	return strings.EqualFold(actual, expected)
+}
+
+func cleanWindowsAbsolutePath(value string) (string, bool) {
+	if value == "" || strings.ContainsRune(value, '\x00') {
+		return "", false
+	}
+	value = strings.ReplaceAll(value, `\`, "/")
+	if len(value) >= 3 && ((value[0] >= 'a' && value[0] <= 'z') || (value[0] >= 'A' && value[0] <= 'Z')) && value[1] == ':' && value[2] == '/' {
+		cleaned := path.Clean(value[2:])
+		if !strings.HasPrefix(cleaned, "/") {
+			return "", false
+		}
+		return value[:2] + cleaned, true
+	}
+	if strings.HasPrefix(value, "//") {
+		cleaned := path.Clean("/" + strings.TrimLeft(value, "/"))
+		segments := strings.Split(strings.Trim(cleaned, "/"), "/")
+		if len(segments) < 2 || segments[0] == "" || segments[1] == "" {
+			return "", false
+		}
+		return "//" + strings.TrimPrefix(cleaned, "/"), true
+	}
+	return "", false
 }
