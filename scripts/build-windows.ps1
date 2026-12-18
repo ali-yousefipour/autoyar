@@ -118,11 +118,18 @@ try {
     $portableSmoke = Join-Path $tempRoot "autoyar-portable-smoke-$runSuffix"
     New-Item -ItemType Directory -Path $setupSmoke,$portableSmoke | Out-Null
 
-    $env:APPDATA = Join-Path $setupSmoke 'appdata'
-    New-Item -ItemType Directory -Force -Path $env:APPDATA | Out-Null
-    & $setupExe --extract
-    $installedExtension = Join-Path $env:APPDATA 'AutoYar\extension-0.3.0'
-    if (-not (Test-Path -LiteralPath $installedExtension)) { throw 'Setup smoke test did not extract the extension' }
+    $setupAppData = Join-Path $setupSmoke 'appdata'
+    $env:APPDATA = $setupAppData
+    New-Item -ItemType Directory -Force -Path $setupAppData | Out-Null
+    $setupOutput = @(& $setupExe --extract)
+    if ($LASTEXITCODE -ne 0) { $setupOutput; throw 'Setup smoke executable returned a failure exit code' }
+    $setupOutput | Write-Output
+    $installedExtension = Join-Path $setupAppData 'AutoYar\extension-0.3.0'
+    if (-not (Test-Path -LiteralPath $installedExtension)) {
+        Write-Output "Setup smoke expected extension at: $installedExtension"
+        Get-ChildItem -LiteralPath $setupSmoke -Force -Recurse | Select-Object -ExpandProperty FullName | Write-Output
+        throw 'Setup smoke test did not extract the extension'
+    }
     foreach ($file in $sourceFiles) {
         $deployed = Join-Path $installedExtension $file.Name
         if (-not (Test-Path -LiteralPath $deployed)) { throw "Setup smoke test missed $($file.Name)" }
