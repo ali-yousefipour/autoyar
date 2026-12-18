@@ -1,10 +1,13 @@
 import { originOf, permissionPattern, validateStep, MAX_STEPS } from "./core.mjs";
 import { NativeMessagingClient, NATIVE_COMMANDS } from "./native-client.mjs";
+import { runWorkflow, validateWorkflow, pattern } from "./runner-v2.mjs";
 
 chrome.sidePanel.setPanelBehavior({ openPanelOnActionClick: true }).catch(() => {});
 
 let serial = Promise.resolve();
+let activeWorkflowRun = null;
 const nativeClient = new NativeMessagingClient(chrome.runtime);
+const MAX_RUN_REQUEST_BYTES = 512 * 1024;
 const getRecording = async () => (await chrome.storage.session.get("recording")).recording;
 const extensionUrl = file => chrome.runtime.getURL(file);
 
@@ -54,6 +57,172 @@ async function recordStudioEvent(message, sender, recording) {
   return { ok: true };
 }
 
+function isRecord(value) {
+  return value !== null && typeof value === "object" && !Array.isArray(value);
+}
+
+async function waitForDownload(id, timeout, signal) {
+  return new Promise((resolve, reject) => {
+    let done = false;
+    let timer;
+    const finish = error => {
+      if (done) return;
+      done = true;
+      clearTimeout(timer);
+      chrome.downloads.onChanged.removeListener(change);
+      signal.removeEventListener("abort", abort);
+      error ? reject(error) : resolve();
+    };
+    const change = download => {
+      if (download.id !== id || !download.state) return;
+      if (download.state.current === "complete") finish();
+      if (download.state.current === "interrupted") finish(Error("دانلود ناموفق"));
+    };
+    const abort = () => {
+      chrome.downloads.cancel(id).catch(() => {});
+      finish(new DOMException("Stopped", "AbortError"));
+    };
+    chrome.downloads.onChanged.addListener(change);
+    signal.addEventListener("abort", abort, { once: true });
+    timer = setTimeout(() => {
+      chrome.downloads.cancel(id).catch(() => {});
+      finish(Error("مهلت دانلود پایان یافت"));
+    }, timeout);
+    chrome.downloads.search({ id }).then(items => {
+      if (items[0]?.state === "complete") finish();
+      else if (items[0]?.state === "interrupted") finish(Error("دانلود ناموفق"));
+    }, finish);
+    if (signal.aborted) abort();
+  });
+}
+
+function makeWorkflowAdapter(run) {
+  return {
+    async execute(target, command, signal) {
+      if (signal.aborted) throw new DOMException("Stopped", "AbortError");
+      const tabId = run.tabs[target.alias];
+      const tab = await chrome.tabs.get(tabId);
+      if (originOf(tab.url) !== target.origin ||
+          !await chrome.permissions.contains({ origins: [pattern(target.origin)] })) {
+        throw Error("تب یا مجوز تغییر کرده است");
+      }
+      if (command.kind === "saveImage") {
+        const file = command.file;
+        const id = await chrome.downloads.download({
+          url: `data:${file.mime};base64,${file.base64}`,
+          filename: `AutoYar/${crypto.randomUUID()}${file.mime === "image/png" ? ".png" : ".jpg"}`,
+          conflictAction: "uniquify",
+          saveAs: false
+        });
+        await waitForDownload(id, command.timeout, signal);
+        return {};
+      }
+
+      await chrome.scripting.executeScript({ target: { tabId }, files: ["content-v2.js"] });
+      if (signal.aborted) throw new DOMException("Stopped", "AbortError");
+      const requestId = crypto.randomUUID();
+      const cancel = () => chrome.tabs.sendMessage(tabId, { type: "autoYarCancel", requestId }, { frameId: 0 }).catch(() => {});
+      signal.addEventListener("abort", cancel, { once: true });
+      try {
+        const result = await chrome.tabs.sendMessage(tabId, {
+          type: "autoYarV2", origin: target.origin, requestId, command
+        }, { frameId: 0 });
+        if (!result?.ok) throw Error(result?.error || "پاسخ نامطمئن");
+        return result;
+      } finally {
+        signal.removeEventListener("abort", cancel);
+      }
+    }
+  };
+}
+
+async function executeWorkflowRequest(message) {
+  if (activeWorkflowRun) throw Error("یک اجرای پس‌زمینه فعال است");
+  const run = { id: crypto.randomUUID(), controller: new AbortController(), tabs: null };
+  activeWorkflowRun = run;
+  let workflowName = "workflow";
+  let operations = 0;
+  let state = "failed";
+  let started = false;
+  let writes = Promise.resolve();
+  try {
+    if (!isRecord(message.workflow) || !isRecord(message.inputs) || !isRecord(message.tabs)) {
+      throw Error("درخواست اجرای فرایند نامعتبر است");
+    }
+    const encoded = JSON.stringify({ workflow: message.workflow, inputs: message.inputs, tabs: message.tabs });
+    if (new TextEncoder().encode(encoded).byteLength > MAX_RUN_REQUEST_BYTES) {
+      throw Error("درخواست اجرای فرایند بیش از حد بزرگ است");
+    }
+    const workflow = validateWorkflow(message.workflow);
+    workflowName = workflow.name;
+    const aliases = Object.keys(workflow.tabs);
+    const suppliedAliases = Object.keys(message.tabs);
+    if (aliases.length !== suppliedAliases.length || aliases.some(alias => !Object.hasOwn(message.tabs, alias))) {
+      throw Error("تب‌های انتخاب‌شده با فرایند سازگار نیستند");
+    }
+    const usedTabs = new Set();
+    const ids = Object.create(null);
+    for (const [alias, origin] of Object.entries(workflow.tabs)) {
+      const tabId = message.tabs[alias];
+      if (!Number.isSafeInteger(tabId) || tabId <= 0 || usedTabs.has(tabId)) throw Error("شناسه تب نامعتبر یا تکراری است");
+      const tab = await chrome.tabs.get(tabId);
+      if (originOf(tab.url) !== origin || !await chrome.permissions.contains({ origins: [pattern(origin)] })) {
+        throw Error("تب یا مجوز تغییر کرده است");
+      }
+      ids[alias] = tabId;
+      usedTabs.add(tabId);
+    }
+    if (await getRecording()) throw Error("ابتدا ضبط را متوقف کنید");
+    const previous = (await chrome.storage.local.get("studioJournal")).studioJournal;
+    if (previous && ["intent", "uncertain", "running", "confirmed"].includes(previous.phase) && message.restartReviewed !== true) {
+      throw Error("اجرای قبلی ناتمام است؛ پس از بررسی وضعیت مقصد، شروع از ابتدا را جداگانه تأیید کنید");
+    }
+
+    run.tabs = ids;
+    const persist = entry => {
+      writes = writes.catch(() => {}).then(() => chrome.storage.local.set({
+        studioJournal: { runId: run.id, workflowName, ...entry, at: Date.now() }
+      }));
+      return writes;
+    };
+    await persist({ phase: "running", operations: 0 });
+    started = true;
+    const result = await runWorkflow(workflow, {
+      inputs: message.inputs,
+      adapter: makeWorkflowAdapter(run),
+      signal: run.controller.signal,
+      journal: entry => persist({ ...entry, operations }),
+      onProgress: event => {
+        operations = event.operations;
+        void persist({ phase: "running", operations, path: event.path, kind: event.kind }).catch(() => {});
+      }
+    });
+    operations = result.operations;
+    state = "completed";
+    return { runId: run.id, workflowName, operations, state };
+  } catch (error) {
+    if (error?.name === "UncertainError") state = "uncertain";
+    else if (error?.name === "AbortError") state = "stopped";
+    throw error;
+  } finally {
+    if (started) {
+      try {
+        await writes;
+        const prior = (await chrome.storage.local.get("studioJournal")).studioJournal || {};
+        await chrome.storage.local.set({ studioJournal: {
+          ...prior, runId: run.id, workflowName, phase: state, operations, at: Date.now()
+        } });
+        const history = (await chrome.storage.local.get("history")).history || [];
+        history.push({ runId: run.id, workflowName, state, operations, at: Date.now() });
+        await chrome.storage.local.set({ history: history.slice(-100) });
+      } catch {
+        // A missing final write leaves the last durable phase visible for manual review.
+      }
+    }
+    activeWorkflowRun = null;
+  }
+}
+
 chrome.tabs.onUpdated.addListener((tabId, change) => {
   if (change.status !== "complete") return;
   serial = serial.catch(() => {}).then(async () => {
@@ -64,12 +233,40 @@ chrome.tabs.onUpdated.addListener((tabId, change) => {
 });
 
 chrome.runtime.onMessage.addListener((message, sender, reply) => {
+  if (sender.id !== chrome.runtime.id || !message || typeof message.type !== "string") return;
+  const studio = sender.url === extensionUrl("studio.html");
+
+  if (message.type === "workflowStop") {
+    if (!studio) {
+      reply({ ok: false, error: "درخواست غیرمجاز" });
+      return false;
+    }
+    if (!activeWorkflowRun) {
+      reply({ ok: false, error: "اجرای پس‌زمینه‌ای فعال نیست" });
+      return false;
+    }
+    activeWorkflowRun.controller.abort();
+    reply({ ok: true });
+    return false;
+  }
+
+  if (message.type === "workflowRun") {
+    if (!studio) {
+      reply({ ok: false, error: "درخواست غیرمجاز" });
+      return false;
+    }
+    executeWorkflowRequest(message).then(
+      result => reply({ ok: true, result }),
+      error => reply({ ok: false, error: error?.message || "خطای اجرای فرایند" })
+    );
+    return true;
+  }
+
   const allowedTypes = new Set(["recordStart", "recordStop", "recordEvent", "inject", "nativeStatus", "nativeCall"]);
-  if (sender.id !== chrome.runtime.id || !message || !allowedTypes.has(message.type)) return;
+  if (!allowedTypes.has(message.type)) return;
 
   serial = serial.catch(() => {}).then(async () => {
     const panel = sender.url === extensionUrl("panel.html");
-    const studio = sender.url === extensionUrl("studio.html");
 
     if (message.type === "nativeStatus") {
       if (!panel && !studio) throw Error("درخواست غیرمجاز");
@@ -100,6 +297,7 @@ chrome.runtime.onMessage.addListener((message, sender, reply) => {
 
     if (message.type === "recordStart") {
       if (!panel && !studio) throw Error("درخواست غیرمجاز");
+      if (activeWorkflowRun) throw Error("تا پایان اجرای پس‌زمینه ضبط جدید آغاز نمی‌شود");
       if (await getRecording()) throw Error("ضبط دیگری فعال است");
 
       if (panel) {

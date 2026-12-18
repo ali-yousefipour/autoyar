@@ -1,10 +1,10 @@
-# معماری نسخهٔ جاری ۰٫۵٫۰ (پیش‌انتشار آزمایشی)
+# معماری شاخهٔ main پس از tag v0.5.0
 
 ## Runtime افزونه
 
 ```text
 Chrome Manifest V3
-├── worker.mjs             دروازهٔ پیام و هماهنگ‌کنندهٔ ضبط v1/v2
+├── worker.mjs             دروازهٔ پیام، ضبط و اجرای پس‌زمینهٔ workflow v2
 ├── panel.html / panel.mjs سازگاری workflow تک‌دامنهٔ v1
 ├── studio.html / studio.mjs Canvas بصری، JSON پیشرفته و workflow نسخهٔ ۲
 ├── studio.css              چیدمان RTL و کنترل‌های Canvas
@@ -34,7 +34,8 @@ Manifest مجوزهای `storage`, `scripting`, `tabs`, `sidePanel`, `downloads`
 - تعریف workflow و تاریخچه در `chrome.storage.local`.
 - نشست ضبط در `chrome.storage.session`؛ بسته‌شدن مرورگر ممکن است نشست ضبط را پاک کند.
 - تاریخچهٔ ویرایش Canvas فقط در حافظهٔ صفحه است و در storage ذخیره نمی‌شود.
-- `studioJournal` فقط آخرین اجرای محلی را در اختیار دارد و intent/confirmed/uncertain ثبت می‌کند. این مورد صف چندکاربره، SQLite، checkpoint قابل resume یا recovery خودکار نیست.
+- `studioJournal` و `history` metadata آخرین اجراها را نگه می‌دارند: شناسه، نام workflow، فاز، مسیر مرحله و تعداد عملیات؛ ورودی‌ها و متغیرها ذخیره نمی‌شوند. workflow v2 در Service Worker اجرا می‌شود و با بستن Studio ادامه می‌یابد.
+- صف چندکاری/SQLite وجود ندارد. اگر Service Worker یا Chrome متوقف شود، journal ممکن است `running` یا `intent` بماند؛ resume خودکار و checkpoint بازیابی‌پذیر نداریم و شروع دوباره نیازمند بررسی دستی است.
 - تصویر گرفته‌شده در v2 در حافظهٔ فرایند نگه داشته می‌شود؛ `saveImage` دانلود اختیاری در Downloads ایجاد می‌کند. cleanup خودکار فایل ارائه نشده است.
 
 ## Windows companion و Native Messaging

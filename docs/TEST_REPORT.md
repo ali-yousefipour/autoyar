@@ -1,5 +1,13 @@
 # گزارش آزمون AutoYar
 
+## توسعهٔ پس از tag v0.5.0 — اجرای پس‌زمینه
+
+- اجرای v2 از Studio به Service Worker منتقل شد. آزمون Chromium همراه Playwright با صفحهٔ synthetic تأیید کرد بستن Studio هنگام `wait` اجرای workflow را متوقف نمی‌کند و گزارش `completed` پس از بازکردن Studio دیده می‌شود.
+- آزمون‌های worker دسترسی فرستنده، تطبیق origin/tab، جلوگیری از اجرای هم‌زمان، توقف و عدم ذخیرهٔ ورودی‌ها را بررسی می‌کنند.
+- `node --test tests/*.test.mjs`: ۴۰ موفق، ۰ ناموفق. `python tests/dom_test.py`: سه گروه سناریو موفق. `python tests/browser_test.py`: موفق، شامل E2E بستن Studio.
+- `node --check` برای JS/MJS افزونه، parse دو manifest، `git diff --check` و secret scan (۸۹ فایل): موفق. ۱۶ فایل `extension/` و `desktop/extension/` از نظر SHA-256 برابرند.
+- این تغییر پس از tag `v0.5.0` انجام شده و در assetهای Release نیست. ورودی‌ها در حافظهٔ اجرای جاری می‌مانند و پس از restart ذخیره یا resume نمی‌شوند؛ Chrome واقعی و خطیار آزموده نشدند.
+
 ## انتشار آزمایشی v0.5.0 — ۲۰۲۶-۱۲-۱۸
 
 - PR #11 با commit `bb06b5d56b35ff7a40543a05660fd90ee7f8bea7` ادغام شد؛ merge/tag commit برابر `7cc4fe8b6b564af1cbb9e4c1f0f22a958902956c` است. tag `v0.5.0` و Release prerelease به همین commit اشاره می‌کنند؛ tag قدیمی `v0.4.0` تغییر نکرد.

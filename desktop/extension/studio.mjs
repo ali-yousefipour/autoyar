@@ -1,4 +1,4 @@
-import {validateWorkflow,runWorkflow,originOf,pattern} from './runner-v2.mjs';
+import {validateWorkflow,originOf,pattern} from './runner-v2.mjs';
 
 const $=id=>document.getElementById(id);
 let prepared=null,controller=null,library=[];
@@ -20,6 +20,17 @@ function bind(id,fn){$(id).addEventListener('click',()=>Promise.resolve().then(f
 function idle(){if(controller)throw Error('اجرا فعال است');}
 async function message(m){const r=await chrome.runtime.sendMessage(m);if(!r?.ok)throw Error(r?.error||'خطای ارتباط');return r;}
 async function loadLibrary(){library=(await chrome.storage.local.get('library')).library||[];$('library').replaceChildren(new Option('انتخاب فرایند',''));for(const w of library)$('library').append(new Option(w.name,w.name));}
+function showRunJournal(journal){
+  if(!journal||typeof journal!=='object')return;
+  const label=journal.workflowName||'فرایند';
+  const detail=Number.isInteger(journal.operations)?` · ${journal.operations} عملیات`:'';
+  if(journal.path)$('progress').textContent=`${journal.path} · ${journal.kind||''}${detail}`;
+  if(journal.phase==='running')setStatus(`اجرای پس‌زمینهٔ «${label}» فعال است؛ بستن استودیو آن را متوقف نمی‌کند.${detail}`);
+  else if(['intent','uncertain'].includes(journal.phase))setStatus(`اجرای «${label}» نامطمئن است؛ ابتدا وضعیت مقصد را دستی بررسی کنید.${detail}`);
+  else if(['completed','failed','stopped'].includes(journal.phase))setStatus(`آخرین اجرا: ${label} · ${journal.phase}${detail}`);
+}
+chrome.storage.onChanged.addListener((changes,area)=>{if(area==='local'&&changes.studioJournal)showRunJournal(changes.studioJournal.newValue);});
+async function restoreRunJournal(){const {studioJournal}=await chrome.storage.local.get('studioJournal');showRunJournal(studioJournal);}
 async function nativeCall(command,payload={}){const r=await message({type:'nativeCall',command,payload});return r.result;}
 async function refreshDesktop(){const {workflows=[]}=await nativeCall('LIST_WORKFLOWS');if(!Array.isArray(workflows))throw Error('پاسخ فهرست دسکتاپ نامعتبر است');const select=$('desktopLibrary');select.replaceChildren(new Option(workflows.length?'انتخاب فرایند دسکتاپ':'کتابخانه خالی است',''));for(const item of workflows){if(typeof item.id==='string'&&typeof item.name==='string')select.append(new Option(item.name,item.id));}return workflows.length;}
 async function checkNative(){try{const {status}=await message({type:'nativeStatus'});$('nativeStatus').textContent='متصل · نسخهٔ پروتکل '+status.protocolVersion+' · '+status.workflowCount+' فرایند دسکتاپ';}catch(e){$('nativeStatus').textContent='قطع · '+e.message+' · شناسهٔ افزونه را در برنامهٔ Windows ثبت کنید.';}}
@@ -229,22 +240,17 @@ bind('recordStart',async()=>{idle();const ids=Object.fromEntries(checked().map((
 bind('recordStop',async()=>{idle();const {recording:r}=await message({type:'recordStop'});if(!r?.steps.length)throw Error('مرحله‌ای ضبط نشده');setDraftWorkflow({version:2,name:'ضبط جدید',tabs:Object.fromEntries(Object.values(r.tabs).map(t=>[t.alias,t.origin])),steps:r.steps},true);setStatus('ضبط پایان یافت. شرط نتیجهٔ کلیک‌ها را تکمیل کنید؛ تا آن زمان اعتبارسنجی/اجرا غیرفعال می‌ماند.');});
 bind('prepare',async()=>{idle();prepared=null;$('tabs').replaceChildren();const w=parse();const all=await chrome.tabs.query({});for(const [alias,origin] of Object.entries(w.tabs)){const l=document.createElement('label');l.textContent=alias+' — '+origin;const select=document.createElement('select');select.dataset.alias=alias;select.append(new Option('انتخاب تب',''));for(const t of all){try{if(originOf(t.url)!==origin)continue;}catch{continue;}select.append(new Option('Tab '+t.id,String(t.id)));}if(select.options.length===2)select.selectedIndex=1;l.append(select);$('tabs').append(l);}prepared=$('workflow').value;setStatus('ساختار معتبر؛ تب‌ها و مجوزها را تعیین کنید.');});
 $('grant').addEventListener('click',()=>{try{idle();const w=parse();chrome.permissions.request({origins:[...new Set(Object.values(w.tabs).map(pattern))]}).then(ok=>setStatus(ok?'مجوزها دریافت شدند':'مجوز رد شد'),e=>setStatus(e.message));}catch(e){setStatus(e.message);}});
-bind('stop',()=>{controller?.abort();setStatus('توقف درخواست شد؛ اثر جانبی در حال اجرا ممکن است انجام شود.');});
+bind('stop',async()=>{await message({type:'workflowStop'});setStatus('توقف به اجرای پس‌زمینه درخواست شد؛ نتیجهٔ عملیات جاری را بررسی کنید.');});
 bind('history',async()=>{const h=(await chrome.storage.local.get('history')).history||[];$('report').textContent=h.map(x=>new Date(x.at).toLocaleString('fa-IR')+' · '+x.state+' · '+x.operations+' عملیات').join('\n')||'بدون سابقه';});
 bind('clearHistory',async()=>{idle();await chrome.storage.local.remove('history');$('report').textContent='';});
 bind('run',async()=>{
   idle();if((await chrome.storage.session.get('recording')).recording)throw Error('ابتدا ضبط را متوقف کنید');const w=parse();if(prepared!==$('workflow').value)throw Error('ابتدا اعتبارسنجی کنید');const inputs=JSON.parse($('inputs').value);const ids=Object.fromEntries([...$('tabs').querySelectorAll('select')].map(s=>[s.dataset.alias,Number(s.value)]));for(const [alias,origin] of Object.entries(w.tabs)){if(!ids[alias]||!await chrome.permissions.contains({origins:[pattern(origin)]}))throw Error('تب و مجوز لازم است');}if(new Set(Object.values(ids)).size!==Object.keys(ids).length)throw Error('برای هر نام تب جداگانه انتخاب کنید');
+  let restartReviewed=false;const prev=(await chrome.storage.local.get('studioJournal')).studioJournal;if(prev&&['intent','uncertain','running','confirmed'].includes(prev.phase)){if(!confirm('اجرای قبلی ناتمام یا نامطمئن است. پس از بررسی دستی وضعیت مقصد، شروع از ابتدا را تأیید می‌کنید؟'))return;restartReviewed=true;}
   if(!confirm('فرایند بازبینی شده و مجوز اجرای آن را دارید؟'))return;
-  controller=new AbortController();$('run').disabled=true;updateHistoryButtons();const signal=controller.signal;
-  try{await navigator.locks.request('autoyar-run',{ifAvailable:true},async lock=>{if(!lock)throw Error('در پنل دیگری اجرا فعال است');const prev=(await chrome.storage.local.get('studioJournal')).studioJournal;if(prev&&['intent','uncertain','running','confirmed'].includes(prev.phase)&&!confirm('اجرای قبلی نامطمئن یا ناتمام است. پس از بررسی دستی، شروع جدید از ابتدا را تأیید می‌کنید؟'))return;
-    let operations=0,state='running';await chrome.storage.local.set({studioJournal:{phase:'running',at:Date.now()}});
-    const adapter={async execute(target,command){if(signal.aborted)throw new DOMException('Stopped','AbortError');const tabId=ids[target.alias],t=await chrome.tabs.get(tabId);if(originOf(t.url)!==target.origin||!await chrome.permissions.contains({origins:[pattern(target.origin)]}))throw Error('تب یا مجوز تغییر کرده است');if(command.kind==='saveImage'){const f=command.file;const id=await chrome.downloads.download({url:'data:'+f.mime+';base64,'+f.base64,filename:'AutoYar/'+crypto.randomUUID()+(f.mime==='image/png'?'.png':'.jpg'),conflictAction:'uniquify',saveAs:false});await waitDownload(id,command.timeout,signal);return {};}
-      await chrome.scripting.executeScript({target:{tabId},files:['content-v2.js']});if(signal.aborted)throw new DOMException('Stopped','AbortError');const requestId=crypto.randomUUID();const cancel=()=>chrome.tabs.sendMessage(tabId,{type:'autoYarCancel',requestId},{frameId:0}).catch(()=>{});signal.addEventListener('abort',cancel,{once:true});try{const r=await chrome.tabs.sendMessage(tabId,{type:'autoYarV2',origin:target.origin,requestId,command},{frameId:0});if(!r?.ok)throw Error(r?.error||'پاسخ نامطمئن');return r;}finally{signal.removeEventListener('abort',cancel);}}};
-    try{const r=await runWorkflow(w,{inputs,adapter,signal,journal:entry=>chrome.storage.local.set({studioJournal:{...entry,at:Date.now()}}),onProgress:e=>{operations=e.operations;setStatus('مرحله '+e.path+' — '+e.kind);$('progress').textContent=operations+' عملیات';}});state='completed';setStatus('پایان؛ '+r.operations+' عملیات. تأیید در حدود شروط فرایند.');}catch(e){state=e.name==='UncertainError'?'uncertain':e.name==='AbortError'?'stopped':'failed';throw e;}finally{const prior=(await chrome.storage.local.get('studioJournal')).studioJournal;if(!['intent','uncertain'].includes(prior?.phase))await chrome.storage.local.set({studioJournal:{phase:state,at:Date.now()}});const history=(await chrome.storage.local.get('history')).history||[];history.push({at:Date.now(),state,operations});await chrome.storage.local.set({history:history.slice(-100)});}
-  });}finally{controller=null;$('run').disabled=false;updateHistoryButtons();$('inputs').value='{}';}
+  controller=new AbortController();$('run').disabled=true;updateHistoryButtons();
+  try{const {result}=await message({type:'workflowRun',workflow:w,inputs,tabs:ids,restartReviewed});setStatus(`پایان؛ ${result.operations} عملیات. اجرا در Service Worker انجام شد.`);$('progress').textContent=result.operations+' عملیات';$('inputs').value='{}';}finally{controller=null;$('run').disabled=false;updateHistoryButtons();}
 });
-function waitDownload(id,timeout,signal){return new Promise((resolve,reject)=>{let done=false,timer;const finish=err=>{if(done)return;done=true;clearTimeout(timer);chrome.downloads.onChanged.removeListener(change);signal.removeEventListener('abort',abort);err?reject(err):resolve();};const change=d=>{if(d.id===id&&d.state){if(d.state.current==='complete')finish();if(d.state.current==='interrupted')finish(Error('دانلود ناموفق'));}};const abort=()=>{chrome.downloads.cancel(id).catch(()=>{});finish(new DOMException('Stopped','AbortError'));};chrome.downloads.onChanged.addListener(change);signal.addEventListener('abort',abort,{once:true});timer=setTimeout(()=>{chrome.downloads.cancel(id).catch(()=>{});finish(Error('مهلت دانلود پایان یافت'));},timeout);chrome.downloads.search({id}).then(xs=>{if(xs[0]?.state==='complete')finish();else if(xs[0]?.state==='interrupted')finish(Error('دانلود ناموفق'));},finish);if(signal.aborted)abort();});}
 
 $('workflow').value=JSON.stringify(example,null,2);
 lastValidSnapshot=JSON.stringify(validateWorkflow(example));
-renderToolbox();renderCanvas();loadLibrary().catch(e=>setStatus(e.message));checkNative();
+renderToolbox();renderCanvas();loadLibrary().catch(e=>setStatus(e.message));restoreRunJournal().catch(e=>setStatus(e.message));checkNative();
