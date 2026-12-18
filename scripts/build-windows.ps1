@@ -1,5 +1,5 @@
 $ErrorActionPreference = 'Stop'
-$releaseVersion = '0.6.0'
+$releaseVersion = '0.6.1'
 $root = [System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
 Push-Location $root
 
@@ -61,8 +61,22 @@ try {
         $goPath = (go env GOPATH).Trim().Split([System.IO.Path]::PathSeparator)[0]
         $goBin = Join-Path $goPath 'bin'
         $env:PATH = "$goBin;$env:PATH"
-        wails3 generate bindings
+        wails3 generate bindings -b
         if ($LASTEXITCODE -ne 0) { throw 'Wails service binding generation failed' }
+        $bindingsRoot = Join-Path (Get-Location) 'frontend\bindings'
+        $desktopBinding = Join-Path $bindingsRoot 'github.com\ali-yousefipour\autoyar\desktop\desktopservice.js'
+        if (-not (Test-Path -LiteralPath $desktopBinding -PathType Leaf)) {
+            throw 'Wails did not generate the DesktopService bindings imported by the frontend'
+        }
+        if (-not (Select-String -LiteralPath $desktopBinding -SimpleMatch 'GetOverview' -Quiet)) {
+            throw 'Generated DesktopService bindings do not include GetOverview'
+        }
+        $unbundledRuntimeImport = Get-ChildItem -LiteralPath $bindingsRoot -Recurse -File -Filter '*.js' |
+            Select-String -Pattern 'from\s+["'']@wailsio/runtime["'']' |
+            Select-Object -First 1
+        if ($unbundledRuntimeImport) {
+            throw 'Generated Wails bindings still import @wailsio/runtime without a frontend bundler'
+        }
 
         $env:GOOS = 'windows'
         $env:GOARCH = 'amd64'

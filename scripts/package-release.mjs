@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const dist = path.join(root, "dist");
-const version = "0.6.0";
+const version = "0.6.1";
 const required = [
   `AutoYar-Setup-${version}-x64.exe`,
   `AutoYar-Portable-${version}-x64.exe`,

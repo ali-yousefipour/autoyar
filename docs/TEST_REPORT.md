@@ -1,5 +1,12 @@
 # گزارش آزمون AutoYar
 
+## اصلاح پل Windows v0.6.1 — نامزد انتشار
+
+- باینری منتشرشدهٔ `v0.6.0` binding حل‌نشدهٔ `@wailsio/runtime` داشت؛ frontend خام WebView2 bundler یا npm runtime نداشت و `GetOverview` اجرا نمی‌شد. Build اکنون bindingها را با runtime داخلی تولید می‌کند و دو شرط build-time برای binding وضعیت و import runtime دارد.
+- PR #20 در commit `a0a38799b989c96fcdbea7a5b819da28372e2105` چهار workflow موفق داشت: [CI](https://github.com/ali-yousefipour/autoyar/actions/runs/50296695549)، [Browser E2E](https://github.com/ali-yousefipour/autoyar/actions/runs/50296695336)، [Windows Build](https://github.com/ali-yousefipour/autoyar/actions/runs/50296695444) و [Security](https://github.com/ali-yousefipour/autoyar/actions/runs/50296695346).
+- Setup بازسازی‌شده روی WebView2 واقعی با APPDATA/LOCALAPPDATA موقت باز شد. وضعیت اولیه، تازه‌سازی، رفت‌وآمد خانه/راه‌اندازی/راهنما و تغییر پوسته کار کرد. Chrome واقعی یا Registry تغییر داده نشد.
+- نسخه‌گذاری `v0.6.1` و همهٔ چهار workflow تأیید شده‌اند؛ Release workflow پس از ادغام PR #20 و push tag اجرا می‌شود.
+
 ## بازطراحی رابط v0.6.0 — اعتبارسنجی محلی و CI
 
 - Studio افزونه به مسیر ضبط/بازبینی/بازپخش/وضعیت مرتب شد؛ برنامهٔ Windows راه‌اندازی/اتصال/عیب‌یابی را هدایت می‌کند. ضبط و بازپخش همچنان در افزونه‌اند و قابلیت عملیاتی تازه‌ای اضافه نشده است.
