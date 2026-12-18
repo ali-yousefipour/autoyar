@@ -15,10 +15,10 @@
 | سناریوی خطیار | BLOCKED | مجوز و محیط test واقعی، selectorهای تأییدشده و کنترل هویت لازم است. |
 | نصب و upgrade | PARTIAL | Load unpacked دستی و ثبت/لغو ثبت opt-in میزبان در HKCU اضافه شده؛ installer بومی، ارتقای خودکار و حذف فایل‌های نصب هنوز وجود ندارند. |
 | زمان‌بندی | NOT_IMPLEMENTED | برنامه‌ریز محلی و جلوگیری از هم‌پوشانی Job لازم است. |
-| QA | PARTIAL | ۴۰ آزمون Node، سناریوهای DOM، E2E محلی Chromium، syntax/manifest، mirror hash و secret scan موفق‌اند. CI تغییرهای پس از tag هنوز منتظر PR است؛ Chrome/Registry واقعی و recovery پس از restart باقی است. |
+| QA | PARTIAL | ۴۰ آزمون Node، سناریوهای DOM، E2E محلی Chromium، syntax/manifest، mirror hash و secret scan موفق‌اند. PR #13 ادغام شد و چهار workflow روی push به `main` سبزند؛ Chrome/Registry واقعی و recovery پس از restart باقی است. |
 | ساخت Windows | VERIFIED (CI) | Release run `50185990364` ساخت x64، Go tests/vet، extraction smoke و تطبیق هش ۱۶ فایل embedded را گذراند؛ EXE unsigned است و Go محلی نصب نیست. |
 | امنیت و امضا | PARTIAL | محدودسازی origin و توقف در ابهام؛ ممیزی کامل و Authenticode certificate موجود نیست. |
-| CI/CD | VERIFIED (CI) | چهار workflow PR #11 و push main روی `7cc4fe8b6b564af1cbb9e4c1f0f22a958902956c` موفق‌اند. Workflow انتشار `50185990364` نیز موفق شد؛ `v0.4.0` تغییر نکرد. |
+| CI/CD | VERIFIED (CI) | چهار workflow PR #13 و push `main` روی `94ba4f2cc5e2cd7e8de4b5533c8e774a46961736` موفق‌اند؛ workflow انتشار `50185990364` روی tag `v0.5.0` نیز موفق شد. Tag `v0.4.0` و Releaseهای موجود تغییر نکردند. |
 | مستندات | VERIFIED / PARTIAL | نتایج CI، Release و checksumها در `TEST_REPORT.md` و `REPOSITORY_SYNC.md` ثبت شدند؛ مستندات محدودیت‌های قابلیت‌های ناقص را حفظ می‌کنند. |
 | انتشار | VERIFIED / PARTIAL | Release [`v0.5.0`](https://github.com/ali-yousefipour/autoyar/releases/tag/v0.5.0) به‌صورت prerelease منتشر و ۹ asset آن checksum-سنجی شد؛ محصول عملیاتی نیست. |
 | sync نهایی | VERIFIED | پس از ادغام PR #11 و tag انتشار، main محلی و origin/main روی commit `7cc4fe8b6b564af1cbb9e4c1f0f22a958902956c` همسان و clean بودند؛ وضعیت sync مستندات در `REPOSITORY_SYNC.md` ثبت شده است. |
