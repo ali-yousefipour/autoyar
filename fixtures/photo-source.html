@@ -1,1 +1,9 @@
-<!doctype html><meta charset=utf-8><title>Mock registry</title><select id="category"><option value="">Choose</option><option value="north">North</option><option value="local">Local</option><option value="disabled" disabled>Disabled</option><optgroup label="Closed" disabled><option value="closed">Closed</option></optgroup></select><input id="verified" type="checkbox"><select id="multiple" multiple><option value="north">North</option></select><input id="search"><button id="submit">Search</button><div id="result" hidden></div><img id="photo" hidden alt="synthetic photo"><script>document.querySelector('#submit').onclick=()=>{const code=document.querySelector('#search').value;const result=document.querySelector('#result'),photo=document.querySelector('#photo');result.textContent='';photo.hidden=true;photo.removeAttribute('src');setTimeout(()=>{result.textContent=code;result.hidden=false;photo.src='sample.png';photo.hidden=false},800);}</script>
+<!doctype html><meta charset=utf-8><title>Mock registry</title>
+<select id="category"><option value="">Choose</option><option value="north">North</option><option value="local">Local</option><option value="disabled" disabled>Disabled</option><optgroup label="Closed" disabled><option value="closed">Closed</option></optgroup></select>
+<input id="verified" type="checkbox"><select id="multiple" multiple><option value="north">North</option></select>
+<input id="search"><input id="contact" type="email" autocomplete="email"><input id="day" type="date">
+<button id="submit">Search</button><div id="result" hidden></div><img id="photo" hidden alt="synthetic photo">
+<div style="height:1200px"></div><button id="offscreen" onclick="window.offscreenClicked=true">Offscreen</button>
+<script>
+  document.querySelector('#submit').onclick=()=>{const code=document.querySelector('#search').value;const result=document.querySelector('#result'),photo=document.querySelector('#photo');result.textContent='';photo.hidden=true;photo.removeAttribute('src');setTimeout(()=>{result.textContent=code;result.hidden=false;photo.src='sample.png';photo.hidden=false},800);};
+</script>

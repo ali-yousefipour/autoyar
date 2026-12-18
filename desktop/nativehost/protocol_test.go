@@ -87,7 +87,7 @@ func TestServeCorrelatesResponsesAndKeepsStdoutProtocolOnly(t *testing.T) {
 		input.Write(frameForTest(t, request))
 	}
 	var output, stderr bytes.Buffer
-	if err := Serve(&input, &output, &stderr, store, "0.6.1"); err != nil {
+	if err := Serve(&input, &output, &stderr, store, "0.6.2"); err != nil {
 		t.Fatal(err)
 	}
 	if stderr.Len() != 0 {

@@ -179,6 +179,26 @@ p { color: var(--muted); }
   border-bottom: 1px solid var(--line);
   overflow-wrap: anywhere;
 }
+.recording-state {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  margin-top: 12px;
+  padding: 11px 13px;
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+}
+.recording-state[data-state="recording"] { background: var(--teal-soft); border-color: var(--teal); }
+.recording-light { flex: 0 0 10px; width: 10px; height: 10px; margin-top: 8px; border-radius: 50%; background: var(--line-strong); }
+.recording-state[data-state="recording"] .recording-light { background: var(--teal); box-shadow: 0 0 0 4px color-mix(in srgb, var(--teal) 18%, transparent); }
+.recording-state strong { display: block; color: var(--ink); font-size: 13px; }
+.recording-state p { margin: 2px 0 0; color: var(--muted); font-size: 12px; }
+.recording-steps { display: grid; gap: 0; margin: 0; padding: 4px 14px 5px 0; list-style: none; color: var(--muted); font-size: 12px; }
+.recording-steps[hidden] { display: none; }
+.recording-steps li { padding: 5px 8px; border-bottom: 1px solid var(--line); }
+.recording-steps li:last-child { border-bottom: 0; }
+.recording-steps .recording-older { color: var(--muted); font-style: italic; list-style: none; }
 .inline-note { max-width: 72ch; margin: 12px 0 0; padding: 8px 10px; color: var(--muted); background: var(--ochre-soft); font-size: 12px; }
 
 .button, .file-button {
@@ -259,11 +279,16 @@ p { color: var(--muted); }
 .canvas-step.drop-before { outline: 2px solid var(--teal); outline-offset: -2px; }
 .canvas-step-heading { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
 .canvas-step-heading strong { flex: 1 1 130px; min-width: 100px; }
+.step-status { display: inline-flex; align-items: center; min-height: 26px; padding: 2px 8px; border: 1px solid var(--ochre); border-radius: 999px; color: var(--ochre); background: var(--ochre-soft); font-size: 11px; font-weight: 700; }
 .drag-handle { cursor: grab; min-width: 34px; padding-inline: 5px; }
 .drag-handle:active { cursor: grabbing; }
 .canvas-controls { display: flex; gap: 4px; flex-wrap: wrap; }
 .canvas-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 5px 12px; margin-top: 6px; }
 .canvas-field, .canvas-condition .canvas-field { display: block; min-width: 0; margin: 4px 0; color: var(--muted); font-size: 12px; }
+.condition-help { grid-column: 1 / -1; margin: 4px 0 2px; padding: 7px 9px; color: var(--muted); border-inline-start: 3px solid var(--ochre); font-size: 12px; }
+.workflow-readiness { min-height: 1.8em; margin: 8px 0; padding: 8px 10px; color: var(--muted); background: var(--surface); border-inline-start: 3px solid var(--line-strong); font-size: 12px; }
+.workflow-readiness[data-state="needs-review"] { color: var(--ochre); background: var(--ochre-soft); border-inline-start-color: var(--ochre); }
+.workflow-readiness[data-state="invalid"] { color: var(--red); background: var(--red-soft); border-inline-start-color: var(--red); }
 .canvas-field input, .canvas-field select, .canvas-reference input, .canvas-reference select, select, textarea, input:not([type="checkbox"]):not([type="file"]) {
   width: 100%;
   min-width: 0;

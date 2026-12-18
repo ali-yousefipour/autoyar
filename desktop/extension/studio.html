@@ -51,7 +51,15 @@
         </div>
       </div>
       <div id="recordTabs" class="tab-list" aria-label="تب‌های قابل انتخاب"></div>
-      <p class="inline-note">کلیک‌ها برای بازبینی ثبت می‌شوند؛ شرط نتیجهٔ هر کلیک را پیش از اجرا تعیین کنید.</p>
+      <div id="recordingState" class="recording-state" data-state="idle" role="status" aria-live="polite" aria-atomic="true">
+        <span class="recording-light" aria-hidden="true"></span>
+        <div>
+          <strong id="recordingSummary">آمادهٔ ضبط</strong>
+          <p id="recordingDetail">یک یا چند تب مجاز را انتخاب کنید و ضبط را شروع کنید.</p>
+        </div>
+      </div>
+      <ol id="recordingSteps" class="recording-steps" aria-label="مرحله‌های ضبط جاری" hidden></ol>
+      <p class="inline-note">مقدار تایپ‌شده ذخیره نمی‌شود. کلیک‌ها پس از تعیین یک نتیجهٔ قابل مشاهده در صفحه قابل اجرا هستند؛ حرکت به مبدأ دیگری در ضبط فعلی دنبال نمی‌شود.</p>
     </section>
 
     <section id="review" class="work-section" aria-labelledby="reviewTitle">
@@ -90,6 +98,7 @@
           <button id="prepare" class="button compact primary" type="button">اعتبارسنجی مرحله‌ها</button>
         </div>
       </div>
+      <p id="workflowReadiness" class="workflow-readiness" role="status" aria-live="polite"></p>
       <div id="steps" class="workflow-canvas" aria-live="polite"></div>
       <details class="advanced-editor json-editor">
         <summary>ویرایش پیشرفتهٔ JSON</summary>

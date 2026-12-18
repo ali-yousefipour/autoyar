@@ -1,8 +1,8 @@
-name: Release AutoYar 0.6.1
+name: Release AutoYar 0.6.2
 
 on:
   push:
-    tags: ['v0.6.1']
+    tags: ['v0.6.2']
 
 permissions:
   contents: write
@@ -43,8 +43,8 @@ jobs:
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v3
         with:
-          name: AutoYar 0.6.1
-          body_path: docs/RELEASE_NOTES_0.6.1.md
+          name: AutoYar 0.6.2
+          body_path: docs/RELEASE_NOTES_0.6.2.md
           files: dist/*
           fail_on_unmatched_files: true
           generate_release_notes: true
