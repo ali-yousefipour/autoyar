@@ -15,8 +15,10 @@
 - runner v2 بایت‌های PNG/JPEG را در حافظه SHA-256 می‌کند، امضای فایل و اندازه را بررسی می‌کند و پیش از upload یا `saveImage` digest را دوباره می‌سنجد. تصویر و digest وارد journal نمی‌شوند.
 - آزمون regression مقدار digest را با پیاده‌سازی مستقل Node مقایسه می‌کند و digest ناسازگار را پیش از upload رد می‌کند.
 - `node --test tests/*.test.mjs`: ۴۱ موفق، ۰ ناموفق؛ `python tests/dom_test.py` و `python tests/browser_test.py` موفق‌اند. آزمون E2E انتقال تصویر از fixtureهای ساختگی استفاده می‌کند.
-- syntax JS/MJS، `git diff --check`، secret scan (۸۹ فایل) و برابری SHA-256 شانزده فایل extension/desktop extension موفق‌اند. CI این تغییر هنوز اجرا نشده است.
+- syntax JS/MJS، `git diff --check`، secret scan (۸۹ فایل) و برابری SHA-256 شانزده فایل extension/desktop extension موفق‌اند.
 - این کنترل تمامیت بایت‌های تصویر در همان اجراست؛ تطابق تصویر با هویت شخص یا رکورد را اثبات نمی‌کند و پشتیبانی فایل محلی/XLSX یا cleanup اضافه نمی‌کند.
+- PR #15 با squash در commit `2daa8a48c71ceab5d72b43e2228fa1fc694f4d32` ادغام شد. چهار workflow روی PR موفق شدند: CI `50204638404`، Browser E2E `50204638389`، Windows Build `50204638361` و Security `50204638507`. اجرای push روی `main` نیز موفق شد: CI `50204926363`، Browser E2E `50204926340`، Windows Build `50204926392` و Security `50204926371`.
+- tag `v0.5.0` همچنان به commit `7cc4fe8b6b564af1cbb9e4c1f0f22a958902956c` اشاره دارد؛ SHA-256 این تصویر و اجرای پس‌زمینه در دارایی‌های Release آن نیستند.
 
 ## انتشار آزمایشی v0.5.0 — ۲۰۲۶-۱۲-۱۸
 

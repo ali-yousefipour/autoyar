@@ -22,9 +22,9 @@
 | نصب Chrome | PARTIAL | Load unpacked دستی؛ Chrome Web Store، CRX و سیاست سازمانی آماده نیستند. |
 | بستهٔ سازمانی | PARTIAL | Windows workflow آرشیو ارزیابی شامل extension و راهنما می‌سازد؛ CRX امضاشده، ID ثابت و نصب اجباری ارائه نمی‌شود. |
 | آزمون مرورگر | VERIFIED / BLOCKED | E2E افزونه روی Chromium همراه Playwright موفق؛ اجرای Service Worker در Chrome نصب‌شده در این محیط شروع نشد. |
-| کامپایل Windows x64 | VERIFIED (CI) | Release run `50185990364` روی tag `v0.5.0`: Go tests/vet، ساخت x64، smoke استخراج Setup/Portable و hash شانزده فایل extension موفق شد. خروجی unsigned است و Go روی این ماشین نصب نیست. |
+| کامپایل Windows x64 | VERIFIED (CI) | Release run `50185990364` روی tag `v0.5.0` و Windows Build در PR #15/push `main` موفق شدند. خروجی Release unsigned است و Go روی این ماشین نصب نیست. |
 | امضای دیجیتال | BLOCKED | فایل‌های EXE نسخهٔ `0.5.0` unsigned منتشر شدند؛ گواهی و کلید معتبر Authenticode ارائه نشده است. |
-| CI و Release | VERIFIED / PARTIAL | چهار workflow روی PR #11 و commit ادغام `7cc4fe8b6b564af1cbb9e4c1f0f22a958902956c` موفق‌اند. Release آزمایشی `v0.5.0` در run `50185990364` منتشر شد؛ `v0.4.0` دست‌نخورده ماند. قابلیت‌های عملیاتی ثبت‌شده در این جدول همچنان ناقص‌اند. |
+| CI و Release | VERIFIED / PARTIAL | چهار workflow PR #15 و push `main` موفق‌اند. Release آزمایشی `v0.5.0` در run `50185990364` منتشر شد؛ تغییرهای پس از tag هنوز در دارایی‌های آن نیستند و `v0.4.0` دست‌نخورده ماند. قابلیت‌های عملیاتی این جدول همچنان ناقص‌اند. |
 | مستندات و ممیزی secret | VERIFIED | وضعیت مستند و الگوهای کلید/token/کد ملی روی checkout بررسی شدند؛ matchی پیدا نشد. |
 
 ## مواردی که نباید عملیاتی معرفی شوند

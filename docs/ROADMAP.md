@@ -15,10 +15,10 @@
 | سناریوی خطیار | BLOCKED | مجوز و محیط test واقعی، selectorهای تأییدشده و کنترل هویت لازم است. |
 | نصب و upgrade | PARTIAL | Load unpacked دستی و ثبت/لغو ثبت opt-in میزبان در HKCU اضافه شده؛ installer بومی، ارتقای خودکار و حذف فایل‌های نصب هنوز وجود ندارند. |
 | زمان‌بندی | NOT_IMPLEMENTED | برنامه‌ریز محلی و جلوگیری از هم‌پوشانی Job لازم است. |
-| QA | PARTIAL | `main` پس از PR #13 چهار workflow سبز دارد. شاخهٔ checksum دارای ۴۱ آزمون Node، DOM، E2E محلی Chromium، syntax، mirror hash و secret scan موفق است؛ CI این شاخه پس از PR باید بررسی شود. Chrome/Registry واقعی و recovery پس از restart باقی است. |
-| ساخت Windows | VERIFIED (CI) | Release run `50185990364` ساخت x64، Go tests/vet، extraction smoke و تطبیق هش ۱۶ فایل embedded را گذراند؛ EXE unsigned است و Go محلی نصب نیست. |
+| QA | PARTIAL | ۴۱ آزمون Node، DOM، E2E محلی Chromium، syntax، mirror hash و secret scan موفق‌اند. PR #15 و push `main` چهار workflow سبز دارند؛ Chrome/Registry واقعی و recovery پس از restart باقی است. |
+| ساخت Windows | VERIFIED (CI) | Release run `50185990364` و Windows Build در PR #15 و push `main` موفق شدند؛ Release `v0.5.0` unsigned است و Go محلی نصب نیست. |
 | امنیت و امضا | PARTIAL | محدودسازی origin و توقف در ابهام؛ ممیزی کامل و Authenticode certificate موجود نیست. |
-| CI/CD | VERIFIED (CI) | چهار workflow PR #13 و push `main` روی `94ba4f2cc5e2cd7e8de4b5533c8e774a46961736` موفق‌اند؛ workflow انتشار `50185990364` روی tag `v0.5.0` نیز موفق شد. Tag `v0.4.0` و Releaseهای موجود تغییر نکردند. |
+| CI/CD | VERIFIED (CI) | چهار workflow PR #15 و push `main` روی `2daa8a48c71ceab5d72b43e2228fa1fc694f4d32` موفق‌اند؛ Release workflow `50185990364` روی tag `v0.5.0` نیز موفق شد. Tag `v0.4.0` و Releaseهای موجود تغییر نکردند. |
 | مستندات | VERIFIED / PARTIAL | نتایج CI، Release و checksumها در `TEST_REPORT.md` و `REPOSITORY_SYNC.md` ثبت شدند؛ مستندات محدودیت‌های قابلیت‌های ناقص را حفظ می‌کنند. |
 | انتشار | VERIFIED / PARTIAL | Release [`v0.5.0`](https://github.com/ali-yousefipour/autoyar/releases/tag/v0.5.0) به‌صورت prerelease منتشر و ۹ asset آن checksum-سنجی شد؛ محصول عملیاتی نیست. |
 | sync نهایی | VERIFIED | پس از ادغام PR #11 و tag انتشار، main محلی و origin/main روی commit `7cc4fe8b6b564af1cbb9e4c1f0f22a958902956c` همسان و clean بودند؛ وضعیت sync مستندات در `REPOSITORY_SYNC.md` ثبت شده است. |
